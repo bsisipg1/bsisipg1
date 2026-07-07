@@ -21,6 +21,8 @@ class User extends Authenticatable
         'email',
         'profile_photo',
         'home_location',
+        'home_latitude',
+        'home_longitude',
         'google_id',
         'password',
         'role',
@@ -38,6 +40,8 @@ class User extends Authenticatable
             'email_verified_at' => 'datetime',
             'password' => 'hashed',
             'role' => UserRole::class,
+            'home_latitude' => 'decimal:7',
+            'home_longitude' => 'decimal:7',
         ];
     }
 
@@ -72,6 +76,12 @@ class User extends Authenticatable
             'role' => $this->role->value,
             'profile_photo_url' => $this->profile_photo_url,
             'home_location' => $this->home_location,
+            'home_latitude' => $this->home_latitude !== null
+                ? (float) $this->home_latitude
+                : null,
+            'home_longitude' => $this->home_longitude !== null
+                ? (float) $this->home_longitude
+                : null,
         ];
     }
 

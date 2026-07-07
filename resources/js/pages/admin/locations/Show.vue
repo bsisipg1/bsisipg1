@@ -64,6 +64,9 @@ const deleteLocation = () => {
 
                 <div class="details-panel">
                     <span class="category-pill">{{ location.category_label }}</span>
+                    <p v-if="location.barangay_label" class="barangay-label">
+                        Barangay {{ location.barangay_label }}
+                    </p>
                     <h2>{{ location.name }}</h2>
                     <p class="description">{{ location.description }}</p>
 
@@ -160,9 +163,9 @@ const deleteLocation = () => {
 }
 
 .edit-btn {
-    border: 1px solid #10b981;
-    background: rgba(16, 185, 129, 0.08);
-    color: #059669;
+    border: 1px solid var(--color-primary);
+    background: hsl(174 72% 35% / 0.08);
+    color: var(--color-primary);
 }
 
 .delete-btn {
@@ -198,15 +201,22 @@ const deleteLocation = () => {
     display: inline-block;
     padding: 0.25rem 0.55rem;
     border-radius: 999px;
-    background: rgba(16, 185, 129, 0.1);
-    color: #059669;
+    background: hsl(174 72% 35% / 0.1);
+    color: var(--color-primary);
     font-size: 0.72rem;
     font-weight: 700;
     text-transform: uppercase;
 }
 
+.barangay-label {
+    margin-top: 0.5rem;
+    font-size: 0.82rem;
+    font-weight: 600;
+    color: #64748b;
+}
+
 .details-panel h2 {
-    margin-top: 0.65rem;
+    margin-top: 0.45rem;
     font-family: "Outfit", sans-serif;
     font-size: 1.45rem;
     font-weight: 800;

@@ -8,6 +8,8 @@ class AppSetting extends Model
 {
     public const APP_DOWNLOAD_URL = 'app_download_url';
 
+    public const CONTACT_EMAIL = 'contact_email';
+
     public const DEFAULT_APP_DOWNLOAD_URL = 'https://github.com/baklod/bnapp/releases/download/V2/i-baao.apk';
 
     protected $fillable = [
@@ -43,5 +45,10 @@ class AppSetting extends Model
     public static function appDownloadUrl(): ?string
     {
         return static::get(static::APP_DOWNLOAD_URL, static::DEFAULT_APP_DOWNLOAD_URL);
+    }
+
+    public static function contactEmail(): ?string
+    {
+        return static::get(static::CONTACT_EMAIL);
     }
 }

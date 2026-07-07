@@ -53,6 +53,7 @@ Route::prefix('admin')->name('admin.')->group(function () {
         Route::get('users', [UserController::class, 'index'])->name('users');
         Route::delete('users/{user}', [UserController::class, 'destroy'])->name('users.destroy');
         Route::get('reviews', [ReviewController::class, 'index'])->name('reviews');
+        Route::get('reviews/{rating}', [ReviewController::class, 'show'])->name('reviews.show');
         Route::get('settings', [SettingsController::class, 'index'])->name('settings');
         Route::put('settings/app', [SettingsController::class, 'updateAppSettings'])->name('settings.app.update');
         Route::post('settings/hero-sections', [SettingsController::class, 'storeHeroSection'])->name('settings.hero-sections.store');

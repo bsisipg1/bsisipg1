@@ -19,6 +19,7 @@ class SettingsController extends Controller
     {
         return Inertia::render('admin/Settings', [
             'appDownloadUrl' => AppSetting::get(AppSetting::APP_DOWNLOAD_URL, AppSetting::DEFAULT_APP_DOWNLOAD_URL),
+            'contactEmail' => AppSetting::contactEmail() ?? '',
             'heroSections' => AppHeroSection::query()
                 ->orderBy('sort_order')
                 ->orderBy('id')
@@ -31,11 +32,17 @@ class SettingsController extends Controller
     {
         $validated = $request->validate([
             'app_download_url' => ['nullable', 'url', 'max:2048'],
+            'contact_email' => ['nullable', 'email', 'max:255'],
         ]);
 
         AppSetting::set(
             AppSetting::APP_DOWNLOAD_URL,
             $validated['app_download_url'] ?? null,
+        );
+
+        AppSetting::set(
+            AppSetting::CONTACT_EMAIL,
+            $validated['contact_email'] ?? null,
         );
 
         return redirect()

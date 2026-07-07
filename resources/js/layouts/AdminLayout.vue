@@ -73,49 +73,49 @@ const closeSidebar = () => {
     <div class="flex h-screen overflow-hidden bg-muted">
         <div
             v-if="sidebarOpen"
-            class="fixed inset-0 z-40 bg-emerald-950/40 md:hidden"
+            class="fixed inset-0 z-40 bg-slate-900/50 md:hidden"
             @click="closeSidebar"
         />
 
         <aside
-            class="fixed inset-y-0 left-0 z-50 flex h-screen w-64 shrink-0 flex-col overflow-hidden border-r-2 border-tourism-dark bg-gradient-to-br from-tourism-dark to-tourism text-white shadow-[2px_0_18px_rgba(16,185,129,0.22)] transition-transform duration-200 md:static md:translate-x-0"
+            class="fixed inset-y-0 left-0 z-50 flex h-screen w-64 shrink-0 flex-col overflow-hidden border-r border-primary/30 bg-primary text-primary-foreground shadow-lg transition-transform duration-200 md:static md:translate-x-0"
             :class="sidebarOpen ? 'translate-x-0' : '-translate-x-full'"
         >
             <div
-                class="flex h-16 shrink-0 items-center border-b border-white/15 bg-black/10 px-4"
+                class="flex h-[4.25rem] shrink-0 items-center border-b border-white/15 bg-black/10 px-4"
             >
                 <img
                     src="/assets/images/applogo.png"
                     alt="Baao Tourism logo"
-                    class="size-9 rounded-full border-2 border-white/80 object-cover shadow-sm"
+                    class="size-10 rounded-full border-2 border-white/90 object-cover shadow-sm"
                 />
                 <div class="ml-3 min-w-0">
                     <p
-                        class="truncate font-[family-name:var(--font-display)] text-sm font-bold text-white"
+                        class="truncate font-[family-name:var(--font-display)] text-sm font-bold leading-tight text-white"
                     >
                         Municipality of Baao
                     </p>
                     <p
-                        class="truncate text-[0.65rem] font-bold uppercase tracking-[0.05em] text-emerald-100/90"
+                        class="truncate text-[0.62rem] font-bold uppercase tracking-[0.08em] text-white/75"
                     >
-                        Tourism Management
+                        Tourism Management System
                     </p>
                 </div>
             </div>
 
             <nav
-                class="min-h-0 flex-1 space-y-1 overflow-hidden p-3"
+                class="min-h-0 flex-1 space-y-0.5 overflow-y-auto p-3"
                 aria-label="Admin navigation"
             >
                 <Link
                     v-for="item in navItems"
                     :key="item.label"
                     :href="item.href"
-                    class="flex items-center gap-3 rounded-lg px-3 py-2.5 text-sm font-semibold transition-all"
+                    class="flex items-center gap-3 rounded-md px-3 py-2.5 text-sm font-semibold transition-colors"
                     :class="
                         isActive(item.match)
-                            ? 'bg-white text-tourism-dark shadow-sm'
-                            : 'text-white/90 hover:bg-white/15 hover:text-white'
+                            ? 'bg-white text-primary shadow-sm'
+                            : 'text-white/90 hover:bg-white/10 hover:text-white'
                     "
                     @click="closeSidebar"
                 >
@@ -203,7 +203,7 @@ const closeSidebar = () => {
             <div class="shrink-0 border-t border-white/15 p-3">
                 <Link
                     href="/"
-                    class="flex w-full items-center justify-center rounded-lg border border-white/25 bg-gradient-to-r from-sky-600/20 to-tourism/20 px-3 py-2.5 text-xs font-semibold text-white/95 transition-colors hover:from-sky-600/30 hover:to-tourism/30 hover:text-white"
+                    class="flex w-full items-center justify-center rounded-md border border-white/25 bg-white/10 px-3 py-2.5 text-xs font-semibold text-white transition-colors hover:bg-white/15"
                     @click="closeSidebar"
                 >
                     View public website
@@ -212,12 +212,14 @@ const closeSidebar = () => {
         </aside>
 
         <div class="flex min-h-0 min-w-0 flex-1 flex-col overflow-hidden">
+            <div class="h-1 shrink-0 bg-primary" aria-hidden="true" />
+
             <header
-                class="z-30 flex h-14 shrink-0 items-center gap-4 border-b bg-background px-4 md:px-6"
+                class="z-30 flex h-14 shrink-0 items-center gap-4 border-b border-border bg-card px-4 shadow-sm md:px-6"
             >
                 <button
                     type="button"
-                    class="inline-flex size-9 items-center justify-center rounded-md border border-tourism/20 bg-background text-tourism-dark shadow-sm md:hidden"
+                    class="inline-flex size-9 items-center justify-center rounded-md border border-border bg-background text-primary shadow-sm md:hidden"
                     aria-label="Toggle navigation menu"
                     @click="sidebarOpen = !sidebarOpen"
                 >
@@ -249,7 +251,7 @@ const closeSidebar = () => {
                 <div class="flex items-center gap-3">
                     <div class="hidden items-center gap-2 sm:flex">
                         <div
-                            class="flex size-8 items-center justify-center rounded-full bg-gradient-to-br from-tourism-dark to-tourism text-xs font-bold text-white shadow-[0_4px_12px_rgba(16,185,129,0.25)]"
+                            class="flex size-8 items-center justify-center rounded-full bg-primary text-xs font-bold text-primary-foreground shadow-sm"
                         >
                             {{ user?.name?.charAt(0) ?? "A" }}
                         </div>
@@ -264,7 +266,7 @@ const closeSidebar = () => {
                     </div>
                     <button
                         type="button"
-                        class="inline-flex h-9 items-center justify-center rounded-md border border-tourism/20 bg-background px-3 text-sm font-semibold text-tourism-dark shadow-sm transition-colors hover:bg-accent hover:text-accent-foreground disabled:pointer-events-none disabled:opacity-50"
+                        class="inline-flex h-9 items-center justify-center rounded-md border border-border bg-background px-3 text-sm font-semibold text-primary shadow-sm transition-colors hover:bg-accent hover:text-accent-foreground disabled:pointer-events-none disabled:opacity-50"
                         :disabled="logoutForm.processing"
                         @click="logout"
                     >
@@ -273,15 +275,17 @@ const closeSidebar = () => {
                 </div>
             </header>
 
-            <main class="min-h-0 flex-1 overflow-y-auto p-4 md:p-6">
+            <main class="min-h-0 flex-1 overflow-y-auto bg-muted/80 p-4 md:p-6">
                 <slot />
             </main>
 
             <footer
-                class="flex shrink-0 flex-col gap-1 border-t bg-background px-4 py-4 text-xs text-muted-foreground sm:flex-row sm:items-center sm:justify-between md:px-6"
+                class="flex shrink-0 flex-col gap-1 border-t border-border bg-card px-4 py-3 text-xs text-muted-foreground sm:flex-row sm:items-center sm:justify-between md:px-6"
             >
                 <p>© 2026 Municipality of Baao · Tourism Mapping System</p>
-                <p>Republic of the Philippines</p>
+                <p class="font-medium text-primary/80">
+                    Republic of the Philippines
+                </p>
             </footer>
         </div>
     </div>

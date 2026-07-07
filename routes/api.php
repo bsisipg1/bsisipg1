@@ -3,6 +3,8 @@
 use App\Http\Controllers\App\Auth\GoogleLoginController;
 use App\Http\Controllers\App\Auth\LoginController;
 use App\Http\Controllers\App\Auth\RegisterController;
+use App\Http\Controllers\App\PhilippineLocationController;
+use App\Http\Controllers\App\SettingsController as AppSettingsController;
 use App\Http\Controllers\App\EventController;
 use App\Http\Controllers\App\HeroSectionController;
 use App\Http\Controllers\App\LocationController;
@@ -13,6 +15,11 @@ use App\Http\Controllers\App\TripController;
 use Illuminate\Support\Facades\Route;
 
 Route::prefix('app')->name('app.')->group(function () {
+    Route::get('settings', [AppSettingsController::class, 'show'])->name('settings.show');
+    Route::get('ph-locations/provinces', [PhilippineLocationController::class, 'provinces'])->name('ph-locations.provinces');
+    Route::get('ph-locations/provinces/{provinceCode}/places', [PhilippineLocationController::class, 'places'])->name('ph-locations.places');
+    Route::get('ph-locations/places/{placeCode}/barangays', [PhilippineLocationController::class, 'barangays'])->name('ph-locations.barangays');
+    Route::get('ph-locations/search', [PhilippineLocationController::class, 'search'])->name('ph-locations.search');
     Route::get('hero-sections', [HeroSectionController::class, 'index'])->name('hero-sections.index');
     Route::get('locations', [LocationController::class, 'index'])->name('locations.index');
     Route::get('locations/{location}', [LocationController::class, 'show'])->name('locations.show');

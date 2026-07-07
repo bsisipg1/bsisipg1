@@ -507,4 +507,16 @@ function submitSearch() {
         width: 100%;
     }
 }
+
+@media (max-width: 540px) {
+    .search-shell {
+        flex-wrap: wrap;
+        border-radius: 20px;
+        padding: 0.75rem;
+    }
+
+    .search-shell button {
+        width: 100%;
+    }
+}
 </style>

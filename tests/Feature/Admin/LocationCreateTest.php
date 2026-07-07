@@ -1,5 +1,6 @@
 <?php
 
+use App\Enums\Barangay;
 use App\Enums\LocationCategory;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
@@ -9,7 +10,7 @@ use function Pest\Laravel\actingAs;
 
 uses(RefreshDatabase::class);
 
-test('location create page includes all location categories', function () {
+test('location create page includes all location categories and barangays', function () {
     $admin = User::factory()->admin()->create();
 
     actingAs($admin)
@@ -18,5 +19,7 @@ test('location create page includes all location categories', function () {
         ->assertInertia(fn (Assert $page) => $page
             ->component('admin/locations/Create')
             ->has('categories', count(LocationCategory::cases()))
-            ->where('categories', LocationCategory::options()));
+            ->where('categories', LocationCategory::options())
+            ->has('barangays', count(Barangay::cases()))
+            ->where('barangays', Barangay::options()));
 });

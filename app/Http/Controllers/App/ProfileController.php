@@ -68,11 +68,19 @@ class ProfileController extends Controller
         ]);
 
         $user = $request->user();
-        $user->home_location = $validated['home_location'] ?? null;
+        $homeLocation = isset($validated['home_location'])
+            ? trim($validated['home_location'])
+            : null;
+
+        $user->home_location = $homeLocation === '' ? null : $homeLocation;
+        $user->home_latitude = null;
+        $user->home_longitude = null;
         $user->save();
 
         return response()->json([
-            'message' => 'Home location updated.',
+            'message' => $homeLocation === null || $homeLocation === ''
+                ? 'Home location cleared.'
+                : 'Home location updated.',
             'user' => $user->toAppApiArray(),
         ]);
     }

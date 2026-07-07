@@ -13,6 +13,10 @@ const props = defineProps({
         type: String,
         default: "",
     },
+    contactEmail: {
+        type: String,
+        default: "",
+    },
     heroSections: {
         type: Array,
         default: () => [],
@@ -23,6 +27,7 @@ useFlashToast();
 
 const appSettingsForm = useForm({
     app_download_url: props.appDownloadUrl ?? "",
+    contact_email: props.contactEmail ?? "",
 });
 
 const submitAppSettings = () => {
@@ -91,35 +96,56 @@ const deleteSection = (section) => {
 <template>
     <AdminLayout
         title="Settings"
-        description="Configure app content shown to mobile users and the public website download link."
+        description="Configure app content, contact details, and the public website download link."
     >
         <section class="settings-shell app-settings-shell">
             <header class="section-header">
                 <div>
-                    <h2>App Download Link</h2>
+                    <h2>App Settings</h2>
                     <p>
-                        Set the URL used by the Download button on the public
-                        home page. Use a direct link to your APK, App Store, or
-                        Play Store listing.
+                        Manage the mobile app download link and the contact
+                        email shown on the Contact Us screen.
                     </p>
                 </div>
             </header>
 
             <form class="app-settings-form" @submit.prevent="submitAppSettings">
-                <div class="field full">
-                    <label for="app-download-url">Download URL</label>
-                    <input
-                        id="app-download-url"
-                        v-model="appSettingsForm.app_download_url"
-                        type="url"
-                        placeholder="https://example.com/i-baao.apk"
-                    />
-                    <p
-                        v-if="appSettingsForm.errors.app_download_url"
-                        class="field-error"
-                    >
-                        {{ appSettingsForm.errors.app_download_url }}
-                    </p>
+                <div class="form-grid">
+                    <div class="field full">
+                        <label for="app-download-url">Download URL</label>
+                        <input
+                            id="app-download-url"
+                            v-model="appSettingsForm.app_download_url"
+                            type="url"
+                            placeholder="https://example.com/i-baao.apk"
+                        />
+                        <p
+                            v-if="appSettingsForm.errors.app_download_url"
+                            class="field-error"
+                        >
+                            {{ appSettingsForm.errors.app_download_url }}
+                        </p>
+                    </div>
+
+                    <div class="field full">
+                        <label for="contact-email">Contact Us Email</label>
+                        <input
+                            id="contact-email"
+                            v-model="appSettingsForm.contact_email"
+                            type="email"
+                            placeholder="tourism@baao.gov.ph"
+                        />
+                        <p class="field-hint">
+                            This email is displayed in the mobile app Contact
+                            Us section so users can reach the tourism office.
+                        </p>
+                        <p
+                            v-if="appSettingsForm.errors.contact_email"
+                            class="field-error"
+                        >
+                            {{ appSettingsForm.errors.contact_email }}
+                        </p>
+                    </div>
                 </div>
 
                 <div class="form-actions">
@@ -131,7 +157,7 @@ const deleteSection = (section) => {
                         {{
                             appSettingsForm.processing
                                 ? "Saving..."
-                                : "Save Download Link"
+                                : "Save App Settings"
                         }}
                     </button>
                 </div>
@@ -153,7 +179,7 @@ const deleteSection = (section) => {
                 >
             </header>
 
-            <section v-if="heroSections.length" class="table-shell">
+            <section v-if="heroSections.length" class="table-shell admin-table-wrap">
                 <div class="table-scroll">
                     <table class="hero-table">
                         <thead>
@@ -241,6 +267,77 @@ const deleteSection = (section) => {
                     </table>
                 </div>
             </section>
+
+            <div v-if="heroSections.length" class="admin-mobile-cards">
+                <article
+                    v-for="section in heroSections"
+                    :key="`mobile-${section.id}`"
+                    class="admin-mobile-card"
+                    :class="{ inactive: !section.is_active }"
+                >
+                    <div class="admin-mobile-card-header">
+                        <div class="table-media">
+                            <img
+                                v-if="section.type === 'image'"
+                                :src="section.media_url"
+                                :alt="section.title || 'Hero image'"
+                                class="table-thumb"
+                            />
+                            <video
+                                v-else
+                                :src="section.media_url"
+                                class="table-thumb video-thumb"
+                                muted
+                                playsinline
+                                preload="metadata"
+                            />
+                        </div>
+                        <div class="min-w-0">
+                            <p class="admin-mobile-card-title">
+                                {{ section.title || "Untitled hero" }}
+                            </p>
+                            <p class="admin-mobile-card-subtitle">
+                                {{ section.subtitle || "—" }}
+                            </p>
+                        </div>
+                    </div>
+
+                    <dl class="admin-mobile-card-meta">
+                        <div>
+                            <dt>Type</dt>
+                            <dd>{{ section.type }}</dd>
+                        </div>
+                        <div>
+                            <dt>Status</dt>
+                            <dd>
+                                {{
+                                    section.is_active ? "Active" : "Inactive"
+                                }}
+                            </dd>
+                        </div>
+                        <div class="full">
+                            <dt>Updated</dt>
+                            <dd>{{ section.updated_at }}</dd>
+                        </div>
+                    </dl>
+
+                    <div class="admin-mobile-card-actions">
+                        <Link
+                            :href="`/admin/settings/hero-sections/${section.id}/edit`"
+                            class="action-btn edit"
+                        >
+                            Edit
+                        </Link>
+                        <button
+                            type="button"
+                            class="action-btn delete"
+                            @click="deleteSection(section)"
+                        >
+                            Delete
+                        </button>
+                    </div>
+                </article>
+            </div>
 
             <div v-else class="empty-state">
                 <p>No hero content yet. Add your first image or video below.</p>
@@ -346,96 +443,30 @@ const deleteSection = (section) => {
 </template>
 
 <style scoped>
-.settings-shell {
-    background: #ffffff;
-    border: 1px solid #e2e8f0;
-    border-radius: 0.85rem;
-    overflow: hidden;
-}
-
-.app-settings-shell {
-    margin-bottom: 1.25rem;
-}
-
-.app-settings-form {
+.app-settings-form,
+.hero-form {
     padding: 1.25rem;
-}
-
-.section-header {
-    display: flex;
-    align-items: flex-start;
-    justify-content: space-between;
-    gap: 1rem;
-    padding: 1.25rem;
-    border-bottom: 1px solid #e2e8f0;
-    background: linear-gradient(
-        90deg,
-        rgba(16, 185, 129, 0.08) 0%,
-        rgba(2, 132, 199, 0.05) 100%
-    );
-}
-
-.section-header h2 {
-    font-family: "Outfit", sans-serif;
-    font-size: 1.15rem;
-    font-weight: 800;
-    color: #0f172a;
-}
-
-.section-header p {
-    margin-top: 0.35rem;
-    max-width: 42rem;
-    font-size: 0.86rem;
-    color: #64748b;
-    line-height: 1.55;
 }
 
 .count-badge {
     padding: 0.35rem 0.65rem;
     border-radius: 999px;
-    background: rgba(16, 185, 129, 0.1);
-    color: #059669;
+    background: hsl(174 72% 35% / 0.1);
+    color: var(--color-primary);
     font-size: 0.78rem;
     font-weight: 700;
     white-space: nowrap;
 }
 
-.table-shell {
-    border-bottom: 1px solid #e2e8f0;
-}
-
-.table-scroll {
-    overflow-x: auto;
-}
-
 .hero-table {
-    width: 100%;
-    border-collapse: collapse;
     min-width: 52rem;
 }
 
-.hero-table th,
-.hero-table td {
-    padding: 0.85rem 1rem;
-    text-align: left;
-    border-bottom: 1px solid #e2e8f0;
-    vertical-align: middle;
-}
-
-.hero-table th {
-    font-size: 0.72rem;
-    font-weight: 700;
-    letter-spacing: 0.05em;
-    text-transform: uppercase;
-    color: #64748b;
-    background: #f8fafc;
-}
-
-.hero-table tbody tr:hover {
-    background: rgba(16, 185, 129, 0.03);
-}
-
 .hero-table tbody tr.inactive {
+    opacity: 0.72;
+}
+
+:global(.admin-mobile-card.inactive) {
     opacity: 0.72;
 }
 
@@ -449,7 +480,7 @@ const deleteSection = (section) => {
     height: 2.75rem;
     object-fit: cover;
     border-radius: 0.45rem;
-    border: 1px solid #e2e8f0;
+    border: 1px solid var(--color-border);
     background: #0f172a;
 }
 
@@ -460,13 +491,13 @@ const deleteSection = (section) => {
 .hero-title {
     display: block;
     font-size: 0.88rem;
-    color: #0f172a;
+    color: var(--color-foreground);
 }
 
 .hero-snippet {
     max-width: 14rem;
     font-size: 0.76rem;
-    color: #64748b;
+    color: var(--color-muted-foreground);
     white-space: nowrap;
     overflow: hidden;
     text-overflow: ellipsis;
@@ -493,8 +524,8 @@ const deleteSection = (section) => {
 }
 
 .status-pill.active {
-    background: rgba(16, 185, 129, 0.12);
-    color: #059669;
+    background: hsl(174 72% 35% / 0.12);
+    color: var(--color-primary);
 }
 
 .action-group {
@@ -504,20 +535,20 @@ const deleteSection = (section) => {
 }
 
 .action-btn {
-    border: 1px solid #cbd5e1;
-    background: #ffffff;
+    border: 1px solid var(--color-border);
+    background: var(--color-card);
     border-radius: 0.45rem;
     padding: 0.35rem 0.6rem;
     font-size: 0.75rem;
     font-weight: 700;
     cursor: pointer;
-    color: #0f172a;
+    color: var(--color-foreground);
     text-decoration: none;
 }
 
 .action-btn.edit:hover {
-    border-color: #10b981;
-    color: #059669;
+    border-color: var(--color-primary);
+    color: var(--color-primary);
 }
 
 .action-btn.delete {
@@ -529,25 +560,22 @@ const deleteSection = (section) => {
     background: rgba(220, 38, 38, 0.05);
 }
 
-.empty-state {
+.settings-shell .empty-state {
     padding: 1.5rem 1.25rem;
     text-align: center;
     color: #94a3b8;
     font-size: 0.88rem;
     font-weight: 600;
-    border-bottom: 1px solid #e2e8f0;
-}
-
-.hero-form {
-    padding: 1.25rem;
+    border-bottom: 1px solid var(--color-border);
+    border-style: solid;
 }
 
 .hero-form h3 {
     margin-bottom: 1rem;
-    font-family: "Outfit", sans-serif;
+    font-family: var(--font-display);
     font-size: 1rem;
     font-weight: 800;
-    color: #0f172a;
+    color: var(--color-foreground);
 }
 
 .form-grid {
@@ -569,27 +597,27 @@ const deleteSection = (section) => {
     margin-bottom: 0.4rem;
     font-size: 0.82rem;
     font-weight: 700;
-    color: #0f172a;
+    color: var(--color-foreground);
 }
 
 .field input,
 .field select,
 .field textarea {
     width: 100%;
-    border: 1px solid #cbd5e1;
-    border-radius: 0.6rem;
+    border: 1px solid var(--color-input);
+    border-radius: var(--radius-md);
     padding: 0.68rem 0.8rem;
     font-size: 0.9rem;
-    color: #0f172a;
-    background: #ffffff;
+    color: var(--color-foreground);
+    background: var(--color-background);
     outline: none;
 }
 
 .field input:focus,
 .field select:focus,
 .field textarea:focus {
-    border-color: #10b981;
-    box-shadow: 0 0 0 3px rgba(16, 185, 129, 0.12);
+    border-color: var(--color-primary);
+    box-shadow: 0 0 0 3px hsl(174 72% 35% / 0.12);
 }
 
 .field-error {
@@ -598,20 +626,23 @@ const deleteSection = (section) => {
     color: #dc2626;
 }
 
-.pick-media-btn,
-.submit-btn {
-    border-radius: 0.55rem;
-    padding: 0.5rem 0.8rem;
+.field-hint {
+    margin-top: 0.35rem;
     font-size: 0.78rem;
-    font-weight: 700;
-    cursor: pointer;
+    line-height: 1.45;
+    color: var(--color-muted-foreground);
 }
 
 .pick-media-btn {
     align-self: flex-start;
-    border: 1px solid #10b981;
-    background: rgba(16, 185, 129, 0.08);
-    color: #059669;
+    border: 1px solid var(--color-primary);
+    background: hsl(174 72% 35% / 0.08);
+    color: var(--color-primary);
+    border-radius: var(--radius-md);
+    padding: 0.5rem 0.8rem;
+    font-size: 0.78rem;
+    font-weight: 700;
+    cursor: pointer;
 }
 
 .hidden-input {
@@ -620,7 +651,7 @@ const deleteSection = (section) => {
 
 .media-preview {
     margin-top: 0.75rem;
-    border: 1px solid #e2e8f0;
+    border: 1px solid var(--color-border);
     border-radius: 0.65rem;
     overflow: hidden;
 }
@@ -641,22 +672,7 @@ const deleteSection = (section) => {
     margin-top: 1rem;
 }
 
-.submit-btn {
-    border: none;
-    background: linear-gradient(135deg, #059669 0%, #10b981 100%);
-    color: #ffffff;
-}
-
-.submit-btn:disabled {
-    opacity: 0.65;
-    cursor: not-allowed;
-}
-
 @media (max-width: 720px) {
-    .section-header {
-        flex-direction: column;
-    }
-
     .form-grid {
         grid-template-columns: 1fr;
     }

@@ -31,60 +31,36 @@ const deleteEvent = (event) => {
         title="Events"
         description="Manage upcoming festivals, cultural events, and community gatherings."
     >
-        <div
-            class="mb-4 flex flex-col gap-3 rounded-xl border border-tourism/10 bg-card p-4 shadow-sm sm:flex-row sm:items-center sm:justify-between"
-        >
-            <div>
-                <h2
-                    class="font-[family-name:var(--font-display)] text-base font-bold text-foreground"
-                >
-                    Tourism Events
-                </h2>
-                <p class="text-sm text-muted-foreground">
-                    {{ events.length }} event(s) on record
-                </p>
+        <div class="page-toolbar">
+            <div class="toolbar-copy">
+                <h2>Tourism Events</h2>
+                <p>{{ events.length }} event(s) on record</p>
             </div>
-            <Link
-                href="/admin/events/create"
-                class="inline-flex items-center justify-center rounded-md bg-gradient-to-r from-tourism-dark to-tourism px-4 py-2 text-sm font-semibold text-white shadow-sm"
-            >
+            <Link href="/admin/events/create" class="create-btn">
                 + Create Event
             </Link>
         </div>
 
         <section
             v-if="events.length"
-            class="overflow-hidden rounded-xl border border-tourism/10 bg-card shadow-sm"
+            class="table-shell admin-table-wrap"
         >
-            <div class="overflow-x-auto">
-                <table class="min-w-[56rem] w-full border-collapse">
+            <div class="table-scroll">
+                <table class="min-w-[56rem] w-full border-collapse locations-table">
                     <thead>
-                        <tr class="border-b bg-muted/50 text-left">
-                            <th class="px-4 py-3 text-xs font-semibold uppercase tracking-wide text-muted-foreground">
-                                Event
-                            </th>
-                            <th class="px-4 py-3 text-xs font-semibold uppercase tracking-wide text-muted-foreground">
-                                Type
-                            </th>
-                            <th class="px-4 py-3 text-xs font-semibold uppercase tracking-wide text-muted-foreground">
-                                Date
-                            </th>
-                            <th class="px-4 py-3 text-xs font-semibold uppercase tracking-wide text-muted-foreground">
-                                Venue
-                            </th>
-                            <th class="px-4 py-3 text-xs font-semibold uppercase tracking-wide text-muted-foreground">
-                                Status
-                            </th>
-                            <th class="px-4 py-3 text-xs font-semibold uppercase tracking-wide text-muted-foreground">
-                                Actions
-                            </th>
+                        <tr>
+                            <th>Event</th>
+                            <th>Type</th>
+                            <th>Date</th>
+                            <th>Venue</th>
+                            <th>Status</th>
+                            <th>Actions</th>
                         </tr>
                     </thead>
                     <tbody>
                         <tr
                             v-for="event in events"
                             :key="event.id"
-                            class="border-b last:border-b-0 hover:bg-tourism/5"
                         >
                             <td class="px-4 py-3">
                                 <strong class="block text-sm text-foreground">{{
@@ -153,24 +129,76 @@ const deleteEvent = (event) => {
             </div>
         </section>
 
-        <section
-            v-else
-            class="rounded-xl border border-dashed border-tourism/20 bg-card px-6 py-12 text-center shadow-sm"
-        >
-            <div
-                class="mx-auto mb-3 flex size-10 items-center justify-center rounded-full bg-tourism/10 text-tourism-dark"
+        <div v-if="events.length" class="admin-mobile-cards">
+            <article
+                v-for="event in events"
+                :key="`mobile-${event.id}`"
+                class="admin-mobile-card"
             >
-                ★
-            </div>
-            <h3 class="text-base font-bold text-foreground">No events yet</h3>
-            <p class="mx-auto mt-2 max-w-md text-sm text-muted-foreground">
+                <div>
+                    <p class="admin-mobile-card-title">{{ event.title }}</p>
+                    <p class="admin-mobile-card-subtitle">
+                        {{ event.description }}
+                    </p>
+                </div>
+
+                <dl class="admin-mobile-card-meta">
+                    <div>
+                        <dt>Type</dt>
+                        <dd>{{ event.type_label }}</dd>
+                    </div>
+                    <div>
+                        <dt>Status</dt>
+                        <dd>
+                            {{ event.is_active ? "Published" : "Draft" }}
+                        </dd>
+                    </div>
+                    <div>
+                        <dt>Date</dt>
+                        <dd>{{ event.date }}</dd>
+                    </div>
+                    <div>
+                        <dt>Time</dt>
+                        <dd>{{ event.time || "—" }}</dd>
+                    </div>
+                    <div class="full">
+                        <dt>Venue</dt>
+                        <dd>{{ event.venue }}</dd>
+                    </div>
+                </dl>
+
+                <div class="admin-mobile-card-actions">
+                    <Link
+                        :href="`/admin/events/${event.id}`"
+                        class="rounded-md border px-2.5 py-1 text-xs font-semibold text-foreground"
+                    >
+                        View
+                    </Link>
+                    <Link
+                        :href="`/admin/events/${event.id}/edit`"
+                        class="rounded-md border px-2.5 py-1 text-xs font-semibold text-foreground"
+                    >
+                        Edit
+                    </Link>
+                    <button
+                        type="button"
+                        class="rounded-md border px-2.5 py-1 text-xs font-semibold text-destructive"
+                        @click="deleteEvent(event)"
+                    >
+                        Delete
+                    </button>
+                </div>
+            </article>
+        </div>
+
+        <section v-else class="empty-state">
+            <div class="empty-icon">★</div>
+            <h3>No events yet</h3>
+            <p>
                 Create the first official tourism event for the mobile app and
                 public listings.
             </p>
-            <Link
-                href="/admin/events/create"
-                class="mt-4 inline-flex items-center justify-center rounded-md bg-gradient-to-r from-tourism-dark to-tourism px-4 py-2 text-sm font-semibold text-white"
-            >
+            <Link href="/admin/events/create" class="create-btn mt-4">
                 + Create Event
             </Link>
         </section>

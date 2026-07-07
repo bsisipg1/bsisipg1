@@ -15,29 +15,40 @@ const submit = () => {
 </script>
 
 <template>
-    <div class="flex min-h-screen items-center justify-center bg-slate-100 px-4">
+    <div
+        class="flex min-h-screen items-center justify-center bg-muted px-4 py-8"
+    >
         <div class="w-full max-w-md">
             <div class="mb-8 text-center">
-                <p class="text-sm font-semibold uppercase tracking-wider text-teal-600">
-                    Baao Tourism
+                <img
+                    src="/assets/images/applogo.png"
+                    alt="Baao Tourism logo"
+                    class="mx-auto mb-4 size-16 rounded-full border-2 border-primary/20 object-cover shadow-sm"
+                />
+                <p
+                    class="text-xs font-bold uppercase tracking-[0.12em] text-primary"
+                >
+                    Municipality of Baao
                 </p>
-                <h1 class="mt-2 text-3xl font-bold text-slate-900">
-                    Admin Login
+                <h1
+                    class="mt-2 font-[family-name:var(--font-display)] text-2xl font-bold text-foreground"
+                >
+                    Admin Portal
                 </h1>
-                <p class="mt-2 text-sm text-slate-600">
-                    Sign in to manage the tourism platform.
+                <p class="mt-2 text-sm text-muted-foreground">
+                    Sign in to manage the tourism mapping system.
                 </p>
             </div>
 
             <form
-                class="rounded-2xl border border-slate-200 bg-white p-8 shadow-sm"
+                class="rounded-lg border border-border border-t-[3px] border-t-primary bg-card p-8 shadow-sm"
                 @submit.prevent="submit"
             >
                 <div class="space-y-5">
                     <div>
                         <label
                             for="email"
-                            class="mb-1.5 block text-sm font-medium text-slate-700"
+                            class="mb-1.5 block text-sm font-medium text-foreground"
                         >
                             Email
                         </label>
@@ -47,11 +58,11 @@ const submit = () => {
                             type="email"
                             autocomplete="username"
                             required
-                            class="w-full rounded-lg border border-slate-300 px-3 py-2.5 text-slate-900 outline-none transition focus:border-teal-500 focus:ring-2 focus:ring-teal-500/20"
+                            class="w-full rounded-md border border-input bg-background px-3 py-2.5 text-foreground outline-none transition focus:border-primary focus:ring-2 focus:ring-primary/20"
                         />
                         <p
                             v-if="form.errors.email"
-                            class="mt-1.5 text-sm text-red-600"
+                            class="mt-1.5 text-sm text-destructive"
                         >
                             {{ form.errors.email }}
                         </p>
@@ -60,7 +71,7 @@ const submit = () => {
                     <div>
                         <label
                             for="password"
-                            class="mb-1.5 block text-sm font-medium text-slate-700"
+                            class="mb-1.5 block text-sm font-medium text-foreground"
                         >
                             Password
                         </label>
@@ -70,21 +81,23 @@ const submit = () => {
                             type="password"
                             autocomplete="current-password"
                             required
-                            class="w-full rounded-lg border border-slate-300 px-3 py-2.5 text-slate-900 outline-none transition focus:border-teal-500 focus:ring-2 focus:ring-teal-500/20"
+                            class="w-full rounded-md border border-input bg-background px-3 py-2.5 text-foreground outline-none transition focus:border-primary focus:ring-2 focus:ring-primary/20"
                         />
                         <p
                             v-if="form.errors.password"
-                            class="mt-1.5 text-sm text-red-600"
+                            class="mt-1.5 text-sm text-destructive"
                         >
                             {{ form.errors.password }}
                         </p>
                     </div>
 
-                    <label class="flex items-center gap-2 text-sm text-slate-600">
+                    <label
+                        class="flex items-center gap-2 text-sm text-muted-foreground"
+                    >
                         <input
                             v-model="form.remember"
                             type="checkbox"
-                            class="rounded border-slate-300 text-teal-600 focus:ring-teal-500"
+                            class="rounded border-input text-primary focus:ring-primary"
                         />
                         Remember me
                     </label>
@@ -92,12 +105,16 @@ const submit = () => {
 
                 <button
                     type="submit"
-                    class="mt-6 w-full rounded-lg bg-teal-600 px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-teal-700 disabled:opacity-60"
+                    class="mt-6 w-full rounded-md bg-primary px-4 py-2.5 text-sm font-semibold text-primary-foreground transition hover:bg-primary/90 disabled:opacity-60"
                     :disabled="form.processing"
                 >
                     {{ form.processing ? "Signing in..." : "Sign in" }}
                 </button>
             </form>
+
+            <p class="mt-6 text-center text-xs text-muted-foreground">
+                Republic of the Philippines · Tourism Management System
+            </p>
         </div>
     </div>
 </template>

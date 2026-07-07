@@ -2,11 +2,13 @@
 
 namespace App\Http\Controllers\Admin;
 
+use App\Enums\Barangay;
 use App\Enums\LocationCategory;
 use App\Enums\LocationGalleryType;
 use App\Http\Controllers\Controller;
 use App\Models\Location;
 use App\Models\LocationGallery;
+use App\Services\LocationImageService;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Http\UploadedFile;
@@ -16,6 +18,9 @@ use Inertia\Response;
 
 class LocationController extends Controller
 {
+    public function __construct(
+        private readonly LocationImageService $locationImages,
+    ) {}
     public function index(): Response
     {
         return Inertia::render('admin/locations/Index', [
@@ -31,6 +36,7 @@ class LocationController extends Controller
     {
         return Inertia::render('admin/locations/Create', [
             'categories' => LocationCategory::options(),
+            'barangays' => Barangay::options(),
         ]);
     }
 
@@ -38,7 +44,10 @@ class LocationController extends Controller
     {
         $validated = $this->validateLocation($request);
 
-        $imagePath = $request->file('image')->store('locations', 'public');
+        $imagePath = $this->locationImages->processAndStore(
+            $request->file('image'),
+            'locations',
+        );
 
         $location = Location::create([
             ...$validated,
@@ -64,6 +73,7 @@ class LocationController extends Controller
         return Inertia::render('admin/locations/Edit', [
             'location' => $this->formatLocation($location->load('gallery')),
             'categories' => LocationCategory::options(),
+            'barangays' => Barangay::options(),
         ]);
     }
 
@@ -73,7 +83,10 @@ class LocationController extends Controller
 
         if ($request->hasFile('image')) {
             Storage::disk('public')->delete($location->image);
-            $validated['image'] = $request->file('image')->store('locations', 'public');
+            $validated['image'] = $this->locationImages->processAndStore(
+                $request->file('image'),
+                'locations',
+            );
         }
 
         $location->update($validated);
@@ -122,6 +135,7 @@ class LocationController extends Controller
         $rules = [
             'name' => ['required', 'string', 'max:255'],
             'category' => ['required', 'in:'.implode(',', array_column(LocationCategory::options(), 'value'))],
+            'barangay' => ['required', 'in:'.implode(',', array_column(Barangay::options(), 'value'))],
             'description' => ['required', 'string'],
             'latitude' => ['required', 'numeric', 'between:-90,90'],
             'longitude' => ['required', 'numeric', 'between:-180,180'],
@@ -176,9 +190,13 @@ class LocationController extends Controller
                 ? LocationGalleryType::Video
                 : LocationGalleryType::Image;
 
+            $path = $type === LocationGalleryType::Image
+                ? $this->locationImages->processAndStore($file, 'locations/gallery')
+                : $file->store('locations/gallery', 'public');
+
             $location->gallery()->create([
                 'type' => $type,
-                'path' => $file->store('locations/gallery', 'public'),
+                'path' => $path,
                 'sort_order' => $nextSortOrder++,
             ]);
         }

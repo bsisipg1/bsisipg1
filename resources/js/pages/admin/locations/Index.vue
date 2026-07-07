@@ -45,7 +45,7 @@ const deleteLocation = (location) => {
             </Link>
         </div>
 
-        <section v-if="locations.length" class="table-shell">
+        <section v-if="locations.length" class="table-shell admin-table-wrap">
             <div class="table-scroll">
                 <table class="locations-table">
                     <thead>
@@ -53,6 +53,7 @@ const deleteLocation = (location) => {
                             <th>Image</th>
                             <th>Name</th>
                             <th>Category</th>
+                            <th>Barangay</th>
                             <th>Latitude</th>
                             <th>Longitude</th>
                             <th>Created</th>
@@ -81,6 +82,7 @@ const deleteLocation = (location) => {
                                     location.category_label
                                 }}</span>
                             </td>
+                            <td>{{ location.barangay_label || "—" }}</td>
                             <td>{{ location.latitude }}</td>
                             <td>{{ location.longitude }}</td>
                             <td>{{ location.created_at }}</td>
@@ -113,6 +115,75 @@ const deleteLocation = (location) => {
             </div>
         </section>
 
+        <div v-if="locations.length" class="admin-mobile-cards">
+            <article
+                v-for="location in locations"
+                :key="`mobile-${location.id}`"
+                class="admin-mobile-card"
+            >
+                <div class="admin-mobile-card-header">
+                    <img
+                        :src="location.image_url"
+                        :alt="location.name"
+                        class="table-thumb"
+                    />
+                    <div class="min-w-0">
+                        <p class="admin-mobile-card-title">
+                            {{ location.name }}
+                        </p>
+                        <p class="admin-mobile-card-subtitle">
+                            {{ location.category_label }}
+                        </p>
+                    </div>
+                </div>
+
+                <dl class="admin-mobile-card-meta">
+                    <div class="full">
+                        <dt>Description</dt>
+                        <dd>{{ location.description }}</dd>
+                    </div>
+                    <div>
+                        <dt>Barangay</dt>
+                        <dd>{{ location.barangay_label || "—" }}</dd>
+                    </div>
+                    <div>
+                        <dt>Latitude</dt>
+                        <dd>{{ location.latitude }}</dd>
+                    </div>
+                    <div>
+                        <dt>Longitude</dt>
+                        <dd>{{ location.longitude }}</dd>
+                    </div>
+                    <div>
+                        <dt>Created</dt>
+                        <dd>{{ location.created_at }}</dd>
+                    </div>
+                </dl>
+
+                <div class="admin-mobile-card-actions">
+                    <Link
+                        :href="`/admin/locations/${location.id}`"
+                        class="action-btn view"
+                    >
+                        View
+                    </Link>
+                    <Link
+                        :href="`/admin/locations/${location.id}/edit`"
+                        class="action-btn edit"
+                    >
+                        Edit
+                    </Link>
+                    <button
+                        type="button"
+                        class="action-btn delete"
+                        @click="deleteLocation(location)"
+                    >
+                        Delete
+                    </button>
+                </div>
+            </article>
+        </div>
+
         <section v-else class="empty-state">
             <div class="empty-icon">⌖</div>
             <h3>No locations yet</h3>
@@ -127,81 +198,8 @@ const deleteLocation = (location) => {
 </template>
 
 <style scoped>
-.page-toolbar {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 1rem;
-    margin-bottom: 1rem;
-    padding: 1rem 1.1rem;
-    background: #ffffff;
-    border: 1px solid #e2e8f0;
-    border-radius: 0.85rem;
-}
-
-.toolbar-copy h2 {
-    font-family: "Outfit", sans-serif;
-    font-size: 1.05rem;
-    font-weight: 800;
-    color: #0f172a;
-}
-
-.toolbar-copy p {
-    margin-top: 0.2rem;
-    font-size: 0.82rem;
-    color: #64748b;
-}
-
-.create-btn {
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    padding: 0.65rem 1rem;
-    border-radius: 0.6rem;
-    background: linear-gradient(135deg, #059669 0%, #10b981 100%);
-    color: #ffffff;
-    text-decoration: none;
-    font-size: 0.85rem;
-    font-weight: 700;
-    white-space: nowrap;
-}
-
-.table-shell {
-    background: #ffffff;
-    border: 1px solid #e2e8f0;
-    border-radius: 0.85rem;
-    overflow: hidden;
-}
-
-.table-scroll {
-    overflow-x: auto;
-}
-
 .locations-table {
-    width: 100%;
-    border-collapse: collapse;
     min-width: 56rem;
-}
-
-.locations-table th,
-.locations-table td {
-    padding: 0.85rem 1rem;
-    text-align: left;
-    border-bottom: 1px solid #e2e8f0;
-    vertical-align: middle;
-}
-
-.locations-table th {
-    font-size: 0.72rem;
-    font-weight: 700;
-    letter-spacing: 0.05em;
-    text-transform: uppercase;
-    color: #64748b;
-    background: #f8fafc;
-}
-
-.locations-table tbody tr:hover {
-    background: rgba(16, 185, 129, 0.03);
 }
 
 .table-thumb {
@@ -209,20 +207,20 @@ const deleteLocation = (location) => {
     height: 2.25rem;
     object-fit: cover;
     border-radius: 0.45rem;
-    border: 1px solid #e2e8f0;
+    border: 1px solid var(--color-border);
 }
 
 .location-name {
     display: block;
     font-size: 0.88rem;
-    color: #0f172a;
+    color: var(--color-foreground);
 }
 
 .location-snippet {
     margin-top: 0.2rem;
     max-width: 16rem;
     font-size: 0.76rem;
-    color: #64748b;
+    color: var(--color-muted-foreground);
     white-space: nowrap;
     overflow: hidden;
     text-overflow: ellipsis;
@@ -232,8 +230,8 @@ const deleteLocation = (location) => {
     display: inline-block;
     padding: 0.25rem 0.55rem;
     border-radius: 999px;
-    background: rgba(16, 185, 129, 0.1);
-    color: #059669;
+    background: hsl(174 72% 35% / 0.1);
+    color: var(--color-primary);
     font-size: 0.72rem;
     font-weight: 700;
     text-transform: uppercase;
@@ -246,15 +244,15 @@ const deleteLocation = (location) => {
 }
 
 .action-btn {
-    border: 1px solid #cbd5e1;
-    background: #ffffff;
+    border: 1px solid var(--color-border);
+    background: var(--color-card);
     border-radius: 0.45rem;
     padding: 0.35rem 0.6rem;
     font-size: 0.75rem;
     font-weight: 700;
     cursor: pointer;
     text-decoration: none;
-    color: #0f172a;
+    color: var(--color-foreground);
     transition:
         border-color 0.2s ease,
         color 0.2s ease,
@@ -267,8 +265,8 @@ const deleteLocation = (location) => {
 }
 
 .action-btn.edit:hover {
-    border-color: #10b981;
-    color: #059669;
+    border-color: var(--color-primary);
+    color: var(--color-primary);
 }
 
 .action-btn.delete {
@@ -278,47 +276,5 @@ const deleteLocation = (location) => {
 .action-btn.delete:hover {
     border-color: #dc2626;
     background: rgba(220, 38, 38, 0.05);
-}
-
-.empty-state {
-    text-align: center;
-    padding: 3rem 1.5rem;
-    background: #ffffff;
-    border: 1px dashed #cbd5e1;
-    border-radius: 0.85rem;
-}
-
-.empty-icon {
-    width: 3rem;
-    height: 3rem;
-    margin: 0 auto 1rem;
-    display: grid;
-    place-items: center;
-    border-radius: 50%;
-    background: rgba(16, 185, 129, 0.1);
-    color: #059669;
-    font-size: 1.35rem;
-    font-weight: 700;
-}
-
-.empty-state h3 {
-    font-family: "Outfit", sans-serif;
-    font-size: 1.15rem;
-    font-weight: 800;
-    color: #0f172a;
-}
-
-.empty-state p {
-    margin: 0.55rem auto 1rem;
-    max-width: 26rem;
-    font-size: 0.9rem;
-    color: #64748b;
-}
-
-@media (max-width: 720px) {
-    .page-toolbar {
-        flex-direction: column;
-        align-items: stretch;
-    }
 }
 </style>

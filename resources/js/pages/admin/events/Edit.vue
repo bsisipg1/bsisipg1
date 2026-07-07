@@ -342,8 +342,8 @@ const submit = () => {
 .field input:focus,
 .field select:focus,
 .field textarea:focus {
-    border-color: #10b981;
-    box-shadow: 0 0 0 3px rgba(16, 185, 129, 0.12);
+    border-color: var(--color-primary);
+    box-shadow: 0 0 0 3px hsl(174 72% 35% / 0.12);
 }
 
 .field textarea {
@@ -421,8 +421,8 @@ const submit = () => {
     display: grid;
     place-items: center;
     border-radius: 50%;
-    background: rgba(16, 185, 129, 0.1);
-    color: #059669;
+    background: hsl(174 72% 35% / 0.1);
+    color: var(--color-primary);
     font-size: 1.35rem;
     font-weight: 700;
 }
@@ -457,7 +457,7 @@ const submit = () => {
     border: none;
     border-radius: 0.6rem;
     padding: 0.65rem 1rem;
-    background: linear-gradient(135deg, #059669 0%, #10b981 100%);
+    background: linear-gradient(135deg, var(--color-primary) 0%, var(--color-primary) 100%);
     color: #ffffff;
     font-size: 0.85rem;
     font-weight: 700;

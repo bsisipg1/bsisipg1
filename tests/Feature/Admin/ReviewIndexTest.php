@@ -23,14 +23,14 @@ function createReviewLocation(array $overrides = []): Location
     ], $overrides));
 }
 
-test('admin reviews page shows locations with app user ratings', function () {
+test('admin reviews page shows app user ratings', function () {
     $admin = User::factory()->admin()->create();
     $appUser = User::factory()->appUser()->create([
         'name' => 'Mobile User',
     ]);
 
     $ratedLocation = createReviewLocation(['name' => 'Baao Lake']);
-    $unratedLocation = createReviewLocation(['name' => 'Quiet Park']);
+    createReviewLocation(['name' => 'Quiet Park']);
 
     LocationRating::query()->create([
         'user_id' => $appUser->id,
@@ -44,12 +44,12 @@ test('admin reviews page shows locations with app user ratings', function () {
         ->assertOk()
         ->assertInertia(fn (Assert $page) => $page
             ->component('admin/Reviews')
-            ->has('locations', 1)
-            ->where('locations.0.name', 'Baao Lake')
-            ->where('locations.0.ratings_count', 1)
-            ->where('locations.0.average_rating', 5)
-            ->where('locations.0.reviews.0.comment', 'Beautiful scenery!')
-            ->where('locations.0.reviews.0.user.name', 'Mobile User'));
+            ->has('reviews', 1)
+            ->where('reviews.0.comment', 'Beautiful scenery!')
+            ->where('reviews.0.user.name', 'Mobile User')
+            ->where('reviews.0.location.name', 'Baao Lake')
+            ->has('locationOptions', 1)
+            ->where('locationOptions.0.name', 'Baao Lake'));
 });
 
 test('admin reviews page ignores ratings from administrators', function () {
@@ -68,9 +68,52 @@ test('admin reviews page ignores ratings from administrators', function () {
         ->assertOk()
         ->assertInertia(fn (Assert $page) => $page
             ->component('admin/Reviews')
-            ->has('locations', 0));
+            ->has('reviews', 0)
+            ->has('locationOptions', 0));
 });
 
 test('guest cannot access admin reviews page', function () {
     $this->get('/admin/reviews')->assertRedirect('/login');
+});
+
+test('admin can view a single app user review', function () {
+    $admin = User::factory()->admin()->create();
+    $appUser = User::factory()->appUser()->create([
+        'name' => 'Mobile User',
+        'email' => 'mobile@example.com',
+    ]);
+    $location = createReviewLocation(['name' => 'Baao Lake']);
+
+    $rating = LocationRating::query()->create([
+        'user_id' => $appUser->id,
+        'location_id' => $location->id,
+        'rating' => 5,
+        'comment' => 'Beautiful scenery!',
+    ]);
+
+    actingAs($admin)
+        ->get("/admin/reviews/{$rating->id}")
+        ->assertOk()
+        ->assertInertia(fn (Assert $page) => $page
+            ->component('admin/reviews/Show')
+            ->where('review.comment', 'Beautiful scenery!')
+            ->where('review.user.name', 'Mobile User')
+            ->where('review.user.email', 'mobile@example.com')
+            ->where('review.location.name', 'Baao Lake'));
+});
+
+test('admin cannot view a review from an administrator', function () {
+    $admin = User::factory()->admin()->create();
+    $location = createReviewLocation();
+
+    $rating = LocationRating::query()->create([
+        'user_id' => $admin->id,
+        'location_id' => $location->id,
+        'rating' => 4,
+        'comment' => 'Admin review',
+    ]);
+
+    actingAs($admin)
+        ->get("/admin/reviews/{$rating->id}")
+        ->assertNotFound();
 });

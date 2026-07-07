@@ -98,7 +98,7 @@ const confirmDelete = () => {
             </div>
         </div>
 
-        <section v-if="users.length" class="table-shell">
+        <section v-if="users.length" class="table-shell admin-table-wrap">
             <div class="table-scroll">
                 <table class="users-table">
                     <thead>
@@ -183,6 +183,85 @@ const confirmDelete = () => {
             </div>
         </section>
 
+        <div v-if="users.length" class="admin-mobile-cards">
+            <article
+                v-for="user in users"
+                :key="`mobile-${user.id}`"
+                class="admin-mobile-card"
+            >
+                <div class="admin-mobile-card-header">
+                    <img
+                        v-if="user.profile_photo_url"
+                        :src="user.profile_photo_url"
+                        :alt="user.name"
+                        class="user-avatar"
+                    />
+                    <span v-else class="user-avatar placeholder">
+                        {{ initials(user.name) }}
+                    </span>
+                    <div class="min-w-0">
+                        <p class="admin-mobile-card-title">{{ user.name }}</p>
+                        <p class="admin-mobile-card-subtitle">
+                            {{ user.email }}
+                        </p>
+                    </div>
+                </div>
+
+                <dl class="admin-mobile-card-meta">
+                    <div>
+                        <dt>Role</dt>
+                        <dd>
+                            <span class="role-pill" :class="user.role">
+                                {{ user.role_label }}
+                            </span>
+                        </dd>
+                    </div>
+                    <div>
+                        <dt>Sign-in</dt>
+                        <dd>
+                            {{
+                                user.uses_google
+                                    ? "Google"
+                                    : "Email / Password"
+                            }}
+                        </dd>
+                    </div>
+                    <div>
+                        <dt>Verified</dt>
+                        <dd>
+                            <span
+                                class="verified-pill"
+                                :class="{ verified: user.email_verified }"
+                            >
+                                {{
+                                    user.email_verified
+                                        ? "Verified"
+                                        : "Unverified"
+                                }}
+                            </span>
+                        </dd>
+                    </div>
+                    <div>
+                        <dt>Joined</dt>
+                        <dd>{{ user.created_at }}</dd>
+                    </div>
+                </dl>
+
+                <div
+                    v-if="user.role === 'appuser'"
+                    class="admin-mobile-card-actions"
+                >
+                    <button
+                        type="button"
+                        class="action-btn delete"
+                        @click="openDeleteModal(user)"
+                    >
+                        Delete
+                    </button>
+                </div>
+            </article>
+        </div>
+
         <section v-else class="empty-state">
             <div class="empty-icon">U</div>
             <h3>No users yet</h3>
@@ -211,67 +290,8 @@ const confirmDelete = () => {
 </template>
 
 <style scoped>
-.page-toolbar {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 1rem;
-    margin-bottom: 1rem;
-    padding: 1rem 1.1rem;
-    background: #ffffff;
-    border: 1px solid #e2e8f0;
-    border-radius: 0.85rem;
-}
-
-.toolbar-copy h2 {
-    font-family: "Outfit", sans-serif;
-    font-size: 1.05rem;
-    font-weight: 800;
-    color: #0f172a;
-}
-
-.toolbar-copy p {
-    margin-top: 0.2rem;
-    font-size: 0.82rem;
-    color: #64748b;
-}
-
-.table-shell {
-    background: #ffffff;
-    border: 1px solid #e2e8f0;
-    border-radius: 0.85rem;
-    overflow: hidden;
-}
-
-.table-scroll {
-    overflow-x: auto;
-}
-
 .users-table {
-    width: 100%;
-    border-collapse: collapse;
     min-width: 52rem;
-}
-
-.users-table th,
-.users-table td {
-    padding: 0.85rem 1rem;
-    text-align: left;
-    border-bottom: 1px solid #e2e8f0;
-    vertical-align: middle;
-}
-
-.users-table th {
-    font-size: 0.72rem;
-    font-weight: 700;
-    letter-spacing: 0.05em;
-    text-transform: uppercase;
-    color: #64748b;
-    background: #f8fafc;
-}
-
-.users-table tbody tr:hover {
-    background: rgba(16, 185, 129, 0.03);
 }
 
 .user-cell {
@@ -285,22 +305,22 @@ const confirmDelete = () => {
     height: 2.5rem;
     border-radius: 999px;
     object-fit: cover;
-    border: 1px solid #e2e8f0;
+    border: 1px solid var(--color-border);
     flex-shrink: 0;
 }
 
 .user-avatar.placeholder {
     display: grid;
     place-items: center;
-    background: rgba(16, 185, 129, 0.12);
-    color: #059669;
+    background: hsl(174 72% 35% / 0.12);
+    color: var(--color-primary);
     font-size: 0.82rem;
     font-weight: 800;
 }
 
 .user-name {
     font-size: 0.88rem;
-    color: #0f172a;
+    color: var(--color-foreground);
 }
 
 .email-cell {
@@ -324,8 +344,8 @@ const confirmDelete = () => {
 }
 
 .role-pill.appuser {
-    background: rgba(16, 185, 129, 0.1);
-    color: #059669;
+    background: hsl(174 72% 35% / 0.1);
+    color: var(--color-primary);
 }
 
 .sign-in-pill {
@@ -339,8 +359,8 @@ const confirmDelete = () => {
 }
 
 .verified-pill.verified {
-    background: rgba(16, 185, 129, 0.12);
-    color: #059669;
+    background: hsl(174 72% 35% / 0.12);
+    color: var(--color-primary);
 }
 
 .action-btn {
@@ -363,47 +383,5 @@ const confirmDelete = () => {
 .action-muted {
     color: #94a3b8;
     font-size: 0.85rem;
-}
-
-.empty-state {
-    text-align: center;
-    padding: 3rem 1.5rem;
-    background: #ffffff;
-    border: 1px dashed #cbd5e1;
-    border-radius: 0.85rem;
-}
-
-.empty-icon {
-    width: 3rem;
-    height: 3rem;
-    margin: 0 auto 1rem;
-    display: grid;
-    place-items: center;
-    border-radius: 50%;
-    background: rgba(16, 185, 129, 0.1);
-    color: #059669;
-    font-size: 1.35rem;
-    font-weight: 700;
-}
-
-.empty-state h3 {
-    font-family: "Outfit", sans-serif;
-    font-size: 1.15rem;
-    font-weight: 800;
-    color: #0f172a;
-}
-
-.empty-state p {
-    margin: 0.55rem auto 0;
-    max-width: 26rem;
-    font-size: 0.9rem;
-    color: #64748b;
-}
-
-@media (max-width: 720px) {
-    .page-toolbar {
-        flex-direction: column;
-        align-items: stretch;
-    }
 }
 </style>

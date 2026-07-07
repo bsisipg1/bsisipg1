@@ -9,11 +9,16 @@ defineProps({
         type: Array,
         default: () => [],
     },
+    barangays: {
+        type: Array,
+        default: () => [],
+    },
 });
 
 const form = useForm({
     name: "",
     category: "",
+    barangay: "",
     description: "",
     latitude: "",
     longitude: "",
@@ -173,6 +178,32 @@ onMounted(() => {
                                     class="field-error"
                                 >
                                     {{ form.errors.category }}
+                                </p>
+                            </div>
+
+                            <div class="field">
+                                <label for="barangay">Barangay</label>
+                                <select
+                                    id="barangay"
+                                    v-model="form.barangay"
+                                    required
+                                >
+                                    <option value="" disabled>
+                                        Select barangay
+                                    </option>
+                                    <option
+                                        v-for="barangay in barangays"
+                                        :key="barangay.value"
+                                        :value="barangay.value"
+                                    >
+                                        {{ barangay.label }}
+                                    </option>
+                                </select>
+                                <p
+                                    v-if="form.errors.barangay"
+                                    class="field-error"
+                                >
+                                    {{ form.errors.barangay }}
                                 </p>
                             </div>
 
@@ -380,50 +411,6 @@ onMounted(() => {
 </template>
 
 <style scoped>
-.form-shell {
-    width: 100%;
-    background: #ffffff;
-    border: 1px solid #e2e8f0;
-    border-radius: 0.85rem;
-    overflow: hidden;
-}
-
-.form-header {
-    padding: 1.15rem 1.25rem;
-    border-bottom: 1px solid #e2e8f0;
-    background: linear-gradient(
-        90deg,
-        rgba(16, 185, 129, 0.08) 0%,
-        rgba(2, 132, 199, 0.05) 100%
-    );
-}
-
-.back-link {
-    display: inline-block;
-    margin-bottom: 0.55rem;
-    font-size: 0.82rem;
-    font-weight: 600;
-    color: #0284c7;
-    text-decoration: none;
-}
-
-.back-link:hover {
-    color: #0369a1;
-}
-
-.form-header h2 {
-    font-family: "Outfit", sans-serif;
-    font-size: 1.15rem;
-    font-weight: 800;
-    color: #0f172a;
-}
-
-.form-header p {
-    margin-top: 0.35rem;
-    font-size: 0.86rem;
-    color: #64748b;
-}
-
 .location-form {
     padding: 1.25rem;
 }
@@ -482,8 +469,8 @@ onMounted(() => {
 .field input:focus,
 .field select:focus,
 .field textarea:focus {
-    border-color: #10b981;
-    box-shadow: 0 0 0 3px rgba(16, 185, 129, 0.12);
+    border-color: var(--color-primary);
+    box-shadow: 0 0 0 3px hsl(174 72% 35% / 0.12);
 }
 
 .field textarea {
@@ -500,9 +487,9 @@ onMounted(() => {
 .geo-banner {
     padding: 0.7rem 0.8rem;
     border-radius: 0.6rem;
-    border: 1px solid rgba(16, 185, 129, 0.2);
-    background: rgba(16, 185, 129, 0.08);
-    color: #059669;
+    border: 1px solid hsl(174 72% 35% / 0.2);
+    background: hsl(174 72% 35% / 0.08);
+    color: var(--color-primary);
     font-size: 0.82rem;
     font-weight: 600;
 }
@@ -527,8 +514,8 @@ onMounted(() => {
 }
 
 .refresh-geo-btn:hover {
-    border-color: #10b981;
-    color: #059669;
+    border-color: var(--color-primary);
+    color: var(--color-primary);
 }
 
 .image-panel {
@@ -582,8 +569,8 @@ onMounted(() => {
     display: grid;
     place-items: center;
     border-radius: 50%;
-    background: rgba(16, 185, 129, 0.1);
-    color: #059669;
+    background: hsl(174 72% 35% / 0.1);
+    color: var(--color-primary);
     font-size: 1.35rem;
     font-weight: 700;
 }
@@ -618,7 +605,7 @@ onMounted(() => {
     border: none;
     border-radius: 0.6rem;
     padding: 0.65rem 1rem;
-    background: linear-gradient(135deg, #059669 0%, #10b981 100%);
+    background: linear-gradient(135deg, var(--color-primary) 0%, var(--color-primary) 100%);
     color: #ffffff;
     font-size: 0.85rem;
     font-weight: 700;
@@ -658,9 +645,9 @@ onMounted(() => {
 }
 
 .add-gallery-btn {
-    border: 1px solid #10b981;
-    background: rgba(16, 185, 129, 0.08);
-    color: #059669;
+    border: 1px solid var(--color-primary);
+    background: hsl(174 72% 35% / 0.08);
+    color: var(--color-primary);
     border-radius: 0.6rem;
     padding: 0.55rem 0.9rem;
     font-size: 0.82rem;
@@ -670,7 +657,7 @@ onMounted(() => {
 }
 
 .add-gallery-btn:hover {
-    background: rgba(16, 185, 129, 0.14);
+    background: hsl(174 72% 35% / 0.14);
 }
 
 .gallery-input {

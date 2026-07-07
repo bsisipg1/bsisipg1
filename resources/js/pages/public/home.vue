@@ -3370,6 +3370,12 @@ h4 {
         align-items: center;
         text-align: center;
     }
+    .tips-list {
+        grid-template-columns: 1fr;
+    }
+    .tips-divider {
+        display: none;
+    }
 }
 
 @media (max-width: 540px) {
@@ -3396,12 +3402,6 @@ h4 {
     }
     .why-item:nth-child(even) {
         padding-left: 0;
-    }
-    .tips-list {
-        grid-template-columns: 1fr;
-    }
-    .tips-divider {
-        display: none;
     }
     .footer-shell {
         grid-template-columns: 1fr;

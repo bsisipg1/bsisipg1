@@ -13,12 +13,17 @@ const props = defineProps({
         type: Array,
         default: () => [],
     },
+    barangays: {
+        type: Array,
+        default: () => [],
+    },
 });
 
 const form = useForm({
     _method: "put",
     name: props.location.name,
     category: props.location.category,
+    barangay: props.location.barangay ?? "",
     description: props.location.description,
     latitude: String(props.location.latitude),
     longitude: String(props.location.longitude),
@@ -176,6 +181,25 @@ const submit = () => {
                                 </select>
                                 <p v-if="form.errors.category" class="field-error">
                                     {{ form.errors.category }}
+                                </p>
+                            </div>
+
+                            <div class="field">
+                                <label for="barangay">Barangay</label>
+                                <select id="barangay" v-model="form.barangay" required>
+                                    <option value="" disabled>
+                                        Select barangay
+                                    </option>
+                                    <option
+                                        v-for="barangay in barangays"
+                                        :key="barangay.value"
+                                        :value="barangay.value"
+                                    >
+                                        {{ barangay.label }}
+                                    </option>
+                                </select>
+                                <p v-if="form.errors.barangay" class="field-error">
+                                    {{ form.errors.barangay }}
                                 </p>
                             </div>
 
@@ -403,7 +427,7 @@ const submit = () => {
     border-bottom: 1px solid #e2e8f0;
     background: linear-gradient(
         90deg,
-        rgba(16, 185, 129, 0.08) 0%,
+        hsl(174 72% 35% / 0.08) 0%,
         rgba(2, 132, 199, 0.05) 100%
     );
 }
@@ -485,8 +509,8 @@ const submit = () => {
 .field input:focus,
 .field select:focus,
 .field textarea:focus {
-    border-color: #10b981;
-    box-shadow: 0 0 0 3px rgba(16, 185, 129, 0.12);
+    border-color: var(--color-primary);
+    box-shadow: 0 0 0 3px hsl(174 72% 35% / 0.12);
 }
 
 .field textarea {
@@ -503,9 +527,9 @@ const submit = () => {
 .geo-banner {
     padding: 0.7rem 0.8rem;
     border-radius: 0.6rem;
-    border: 1px solid rgba(16, 185, 129, 0.2);
-    background: rgba(16, 185, 129, 0.08);
-    color: #059669;
+    border: 1px solid hsl(174 72% 35% / 0.2);
+    background: hsl(174 72% 35% / 0.08);
+    color: var(--color-primary);
     font-size: 0.82rem;
     font-weight: 600;
 }
@@ -582,7 +606,7 @@ const submit = () => {
     border: none;
     border-radius: 0.6rem;
     padding: 0.65rem 1rem;
-    background: linear-gradient(135deg, #059669 0%, #10b981 100%);
+    background: linear-gradient(135deg, var(--color-primary) 0%, var(--color-primary) 100%);
     color: #ffffff;
     font-size: 0.85rem;
     font-weight: 700;
@@ -622,9 +646,9 @@ const submit = () => {
 }
 
 .add-gallery-btn {
-    border: 1px solid #10b981;
-    background: rgba(16, 185, 129, 0.08);
-    color: #059669;
+    border: 1px solid var(--color-primary);
+    background: hsl(174 72% 35% / 0.08);
+    color: var(--color-primary);
     border-radius: 0.6rem;
     padding: 0.55rem 0.9rem;
     font-size: 0.82rem;
@@ -653,7 +677,7 @@ const submit = () => {
 }
 
 .gallery-card.new {
-    border-color: #10b981;
+    border-color: var(--color-primary);
 }
 
 .gallery-card img,
@@ -684,7 +708,7 @@ const submit = () => {
 
 .gallery-badge {
     right: 0.45rem;
-    background: rgba(16, 185, 129, 0.92);
+    background: hsl(174 72% 35% / 0.92);
     color: #ffffff;
 }
 

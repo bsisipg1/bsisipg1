@@ -86,14 +86,14 @@ const quickActions = [
                 <div
                     v-for="card in statCards"
                     :key="card.key"
-                    class="rounded-lg border bg-card text-card-foreground shadow-sm"
+                    class="admin-stat-card rounded-lg border bg-card text-card-foreground"
                 >
                     <div class="flex flex-row items-center justify-between p-6 pb-2">
                         <p class="text-sm font-medium text-muted-foreground">
                             {{ card.label }}
                         </p>
                         <div
-                            class="flex size-8 items-center justify-center rounded-md bg-muted text-muted-foreground"
+                            class="stat-icon flex size-8 items-center justify-center rounded-md"
                         >
                             <svg
                                 v-if="card.icon === 'map'"
@@ -163,9 +163,11 @@ const quickActions = [
 
             <div class="grid gap-4 lg:grid-cols-7">
                 <div
-                    class="rounded-lg border bg-card text-card-foreground shadow-sm lg:col-span-4"
+                    class="admin-panel-card rounded-lg border bg-card text-card-foreground lg:col-span-4"
                 >
-                    <div class="flex flex-col gap-1.5 border-b p-6">
+                    <div
+                        class="card-header flex flex-col gap-1.5 border-b p-6"
+                    >
                         <h2 class="text-base font-semibold leading-none">
                             Top Rated Locations
                         </h2>
@@ -271,9 +273,11 @@ const quickActions = [
                 </div>
 
                 <div
-                    class="rounded-lg border bg-card text-card-foreground shadow-sm lg:col-span-3"
+                    class="admin-panel-card rounded-lg border bg-card text-card-foreground lg:col-span-3"
                 >
-                    <div class="flex flex-col gap-1.5 border-b p-6">
+                    <div
+                        class="card-header flex flex-col gap-1.5 border-b p-6"
+                    >
                         <h2 class="text-base font-semibold leading-none">
                             Quick Actions
                         </h2>
@@ -287,10 +291,10 @@ const quickActions = [
                             v-for="action in quickActions"
                             :key="action.href"
                             :href="action.href"
-                            class="flex items-start gap-3 rounded-md p-3 text-left transition-colors hover:bg-muted"
+                            class="flex items-start gap-3 rounded-md border border-transparent p-3 text-left transition-colors hover:border-primary/15 hover:bg-accent"
                         >
                             <div
-                                class="mt-0.5 flex size-8 shrink-0 items-center justify-center rounded-md bg-muted text-muted-foreground"
+                                class="mt-0.5 flex size-8 shrink-0 items-center justify-center rounded-md bg-primary/10 text-primary"
                             >
                                 <svg
                                     v-if="action.icon === 'plus'"

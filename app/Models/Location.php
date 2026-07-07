@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Enums\Barangay;
 use App\Enums\LocationCategory;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
@@ -15,6 +16,7 @@ class Location extends Model
     protected $fillable = [
         'name',
         'category',
+        'barangay',
         'description',
         'latitude',
         'longitude',
@@ -25,6 +27,7 @@ class Location extends Model
     {
         return [
             'category' => LocationCategory::class,
+            'barangay' => Barangay::class,
             'latitude' => 'decimal:7',
             'longitude' => 'decimal:7',
         ];
@@ -61,6 +64,8 @@ class Location extends Model
             'name' => $this->name,
             'category' => $this->category->value,
             'category_label' => $this->category->label(),
+            'barangay' => $this->barangay?->value,
+            'barangay_label' => $this->barangay?->label(),
             'description' => $this->description,
             'latitude' => (float) $this->latitude,
             'longitude' => (float) $this->longitude,
