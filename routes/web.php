@@ -7,11 +7,9 @@ use App\Http\Controllers\Admin\LocationController;
 use App\Http\Controllers\Admin\ReviewController;
 use App\Http\Controllers\Admin\SettingsController;
 use App\Http\Controllers\Admin\UserController;
-use App\Http\Controllers\Auth\LoginController;
 use App\Http\Controllers\Public\HomeController;
 use App\Http\Controllers\Public\SearchController;
 use Illuminate\Support\Facades\Route;
-use Inertia\Inertia;
 
 /*
 |--------------------------------------------------------------------------
@@ -25,13 +23,14 @@ use Inertia\Inertia;
 Route::get('/', HomeController::class)->name('public.home');
 Route::get('/search', SearchController::class)->name('public.search');
 
-Route::middleware('guest')->group(function () {
-    Route::get('login', [LoginController::class, 'create'])->name('login');
-    Route::post('login', [LoginController::class, 'store'])->name('login.store');
-});
+// Legacy public login URL → dedicated admin login
+Route::redirect('login', '/admin/login')->name('login');
 
 Route::prefix('admin')->name('admin.')->group(function () {
-    Route::get('login', fn () => redirect()->route('login'))->name('login');
+    Route::middleware('guest')->group(function () {
+        Route::get('login', [AdminLoginController::class, 'create'])->name('login');
+        Route::post('login', [AdminLoginController::class, 'store'])->name('login.store');
+    });
 
     Route::middleware(['auth', 'admin'])->group(function () {
         Route::get('/', fn () => redirect()->route('admin.dashboard'))->name('index');
@@ -50,8 +49,11 @@ Route::prefix('admin')->name('admin.')->group(function () {
         Route::get('events/{event}/edit', [EventController::class, 'edit'])->name('events.edit');
         Route::put('events/{event}', [EventController::class, 'update'])->name('events.update');
         Route::delete('events/{event}', [EventController::class, 'destroy'])->name('events.destroy');
-        Route::get('users', [UserController::class, 'index'])->name('users');
-        Route::delete('users/{user}', [UserController::class, 'destroy'])->name('users.destroy');
+        Route::get('admins', [UserController::class, 'admins'])->name('admins');
+        Route::post('admins', [UserController::class, 'storeAdmin'])->name('admins.store');
+        Route::get('app-users', [UserController::class, 'appUsers'])->name('app-users');
+        Route::delete('app-users/{user}', [UserController::class, 'destroy'])->name('app-users.destroy');
+        Route::redirect('users', '/admin/app-users')->name('users');
         Route::get('reviews', [ReviewController::class, 'index'])->name('reviews');
         Route::get('reviews/{rating}', [ReviewController::class, 'show'])->name('reviews.show');
         Route::get('settings', [SettingsController::class, 'index'])->name('settings');

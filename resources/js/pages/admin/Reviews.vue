@@ -219,6 +219,7 @@ const truncateComment = (comment, length = 90) => {
                             <td>
                                 <Link
                                     :href="`/admin/reviews/${review.id}`"
+                                    prefetch="click"
                                     class="action-btn view"
                                 >
                                     View
@@ -292,6 +293,7 @@ const truncateComment = (comment, length = 90) => {
                 <div class="admin-mobile-card-actions">
                     <Link
                         :href="`/admin/reviews/${review.id}`"
+                        prefetch="click"
                         class="action-btn view"
                     >
                         View

@@ -85,12 +85,14 @@ const emit = defineEmits(["confirm", "cancel"]);
 <style scoped>
 .confirm-dialog-enter-active,
 .confirm-dialog-leave-active {
-    transition: opacity 0.2s ease;
+    transition: opacity 0.1s ease;
 }
 
 .confirm-dialog-enter-active > div:last-child,
 .confirm-dialog-leave-active > div:last-child {
-    transition: transform 0.2s ease, opacity 0.2s ease;
+    transition:
+        transform 0.1s ease,
+        opacity 0.1s ease;
 }
 
 .confirm-dialog-enter-from,
@@ -101,6 +103,6 @@ const emit = defineEmits(["confirm", "cancel"]);
 .confirm-dialog-enter-from > div:last-child,
 .confirm-dialog-leave-to > div:last-child {
     opacity: 0;
-    transform: scale(0.96);
+    transform: scale(0.98);
 }
 </style>

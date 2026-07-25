@@ -82,9 +82,9 @@ const quickActions = [
         icon: "star",
     },
     {
-        label: "Manage users",
-        description: "Review admin and app accounts",
-        href: "/admin/users",
+        label: "Manage app users",
+        description: "Review mobile app accounts",
+        href: "/admin/app-users",
         icon: "users",
     },
     {
@@ -125,11 +125,10 @@ const quickActions = [
 
             <div class="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
                 <div
-                    v-for="(card, index) in statCards"
+                    v-for="card in statCards"
                     :key="card.key"
                     class="admin-stat-card rounded-lg border bg-card text-card-foreground"
                     :class="`accent-${card.accent}`"
-                    :style="{ animationDelay: `${index * 60}ms` }"
                 >
                     <div
                         class="flex flex-row items-center justify-between p-5 pb-2"
@@ -256,7 +255,7 @@ const quickActions = [
                                         class="relative h-2 overflow-hidden rounded-sm bg-secondary"
                                     >
                                         <div
-                                            class="absolute inset-y-0 left-0 rounded-sm bg-primary transition-all duration-700"
+                                            class="absolute inset-y-0 left-0 rounded-sm bg-primary transition-all duration-200"
                                             :style="{
                                                 width: barWidth(
                                                     location.average_rating,
@@ -346,7 +345,8 @@ const quickActions = [
                             v-for="action in quickActions"
                             :key="action.href"
                             :href="action.href"
-                            class="quick-action flex items-start gap-3 rounded-md border border-transparent p-3 text-left transition-all hover:border-primary/15 hover:bg-accent"
+                            prefetch
+                            class="quick-action flex items-start gap-3 rounded-md border border-transparent p-3 text-left transition-colors duration-100 hover:border-primary/15 hover:bg-accent"
                         >
                             <div
                                 class="mt-0.5 flex size-9 shrink-0 items-center justify-center rounded-md border border-primary/15 bg-primary/10 text-primary"
@@ -550,10 +550,6 @@ const quickActions = [
     color: var(--color-tourism-dark);
 }
 
-.admin-stat-card {
-    animation: card-in 0.4s ease-out both;
-}
-
 .admin-stat-card.accent-teal {
     border-top-color: var(--color-tourism);
 }
@@ -594,17 +590,6 @@ const quickActions = [
     }
     100% {
         box-shadow: 0 0 0 0 transparent;
-    }
-}
-
-@keyframes card-in {
-    from {
-        opacity: 0;
-        transform: translateY(8px);
-    }
-    to {
-        opacity: 1;
-        transform: translateY(0);
     }
 }
 

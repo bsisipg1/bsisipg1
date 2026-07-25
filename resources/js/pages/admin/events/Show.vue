@@ -1,6 +1,8 @@
 <script setup>
 import { Link, router } from "@inertiajs/vue3";
+import { computed, ref } from "vue";
 import { toast } from "vue-sonner";
+import ConfirmDialog from "../../../components/ConfirmDialog.vue";
 import AdminLayout from "../../../layouts/AdminLayout.vue";
 import { useFlashToast } from "../../../composables/useFlashToast";
 
@@ -13,18 +15,37 @@ const props = defineProps({
 
 useFlashToast();
 
-const deleteEvent = () => {
-    if (
-        !confirm(
-            `Delete "${props.event.title}"? This action cannot be undone.`,
-        )
-    ) {
+const confirmOpen = ref(false);
+const deleting = ref(false);
+
+const deleteTitle = computed(() => `Delete ${props.event.title}?`);
+
+const deleteDescription = computed(
+    () =>
+        `This will permanently remove "${props.event.title}". This action cannot be undone.`,
+);
+
+const openDeleteModal = () => {
+    confirmOpen.value = true;
+};
+
+const closeDeleteModal = () => {
+    if (deleting.value) {
         return;
     }
+
+    confirmOpen.value = false;
+};
+
+const confirmDelete = () => {
+    deleting.value = true;
 
     router.delete(`/admin/events/${props.event.id}`, {
         onError: () => {
             toast.error("Unable to delete event. Please try again.");
+        },
+        onFinish: () => {
+            deleting.value = false;
         },
     });
 };
@@ -39,6 +60,7 @@ const deleteEvent = () => {
             <div class="flex flex-wrap items-center justify-between gap-3">
                 <Link
                     href="/admin/events"
+                    prefetch
                     class="text-sm font-semibold text-tourism-dark hover:underline"
                 >
                     ← Back to events
@@ -46,6 +68,7 @@ const deleteEvent = () => {
                 <div class="flex gap-2">
                     <Link
                         :href="`/admin/events/${event.id}/edit`"
+                        prefetch
                         class="rounded-md border px-3 py-1.5 text-sm font-semibold hover:border-tourism hover:text-tourism-dark"
                     >
                         Edit
@@ -53,7 +76,7 @@ const deleteEvent = () => {
                     <button
                         type="button"
                         class="rounded-md border px-3 py-1.5 text-sm font-semibold text-destructive hover:bg-destructive/5"
-                        @click="deleteEvent"
+                        @click="openDeleteModal"
                     >
                         Delete
                     </button>
@@ -145,5 +168,17 @@ const deleteEvent = () => {
                 </div>
             </div>
         </div>
+
+        <ConfirmDialog
+            :open="confirmOpen"
+            :title="deleteTitle"
+            :description="deleteDescription"
+            confirm-label="Delete event"
+            cancel-label="Cancel"
+            :loading="deleting"
+            destructive
+            @confirm="confirmDelete"
+            @cancel="closeDeleteModal"
+        />
     </AdminLayout>
 </template>

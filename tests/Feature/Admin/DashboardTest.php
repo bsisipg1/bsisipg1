@@ -70,5 +70,5 @@ test('admin dashboard shows top rated locations chart data', function () {
 });
 
 test('guest cannot access admin dashboard', function () {
-    $this->get('/admin/dashboard')->assertRedirect('/login');
+    $this->get('/admin/dashboard')->assertRedirect('/admin/login');
 });

@@ -39,7 +39,7 @@ const starLabel = (rating) => `${rating} out of 5 stars`;
     >
         <div class="view-shell">
             <div class="view-header">
-                <Link href="/admin/reviews" class="back-link">
+                <Link href="/admin/reviews" prefetch class="back-link">
                     ← Back to reviews
                 </Link>
             </div>

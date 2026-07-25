@@ -55,7 +55,7 @@ const submit = () => {
     >
         <div class="form-shell">
             <div class="form-header">
-                <Link href="/admin/events" class="back-link">
+                <Link href="/admin/events" prefetch class="back-link">
                     ← Back to events
                 </Link>
                 <h2>New Event Record</h2>
@@ -217,7 +217,7 @@ const submit = () => {
                 </div>
 
                 <div class="form-actions">
-                    <Link href="/admin/events" class="cancel-btn">
+                    <Link href="/admin/events" prefetch class="cancel-btn">
                         Cancel
                     </Link>
                     <button

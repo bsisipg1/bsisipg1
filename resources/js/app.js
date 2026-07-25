@@ -28,7 +28,15 @@ createInertiaApp({
             .use(plugin)
             .mount(el);
     },
+    defaults: {
+        prefetch: {
+            hoverDelay: 40,
+            cacheFor: "60s",
+        },
+    },
     progress: {
         color: "#10b981",
+        delay: 0,
+        includeCSS: true,
     },
 });

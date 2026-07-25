@@ -1,6 +1,8 @@
 <script setup>
 import { Link, router } from "@inertiajs/vue3";
+import { computed, ref } from "vue";
 import { toast } from "vue-sonner";
+import ConfirmDialog from "../../../components/ConfirmDialog.vue";
 import AdminLayout from "../../../layouts/AdminLayout.vue";
 import { useFlashToast } from "../../../composables/useFlashToast";
 
@@ -13,18 +15,37 @@ const props = defineProps({
 
 useFlashToast();
 
-const deleteLocation = () => {
-    if (
-        !confirm(
-            `Delete "${props.location.name}"? This action cannot be undone.`,
-        )
-    ) {
+const confirmOpen = ref(false);
+const deleting = ref(false);
+
+const deleteTitle = computed(() => `Delete ${props.location.name}?`);
+
+const deleteDescription = computed(
+    () =>
+        `This will permanently remove "${props.location.name}" and its related media. This action cannot be undone.`,
+);
+
+const openDeleteModal = () => {
+    confirmOpen.value = true;
+};
+
+const closeDeleteModal = () => {
+    if (deleting.value) {
         return;
     }
+
+    confirmOpen.value = false;
+};
+
+const confirmDelete = () => {
+    deleting.value = true;
 
     router.delete(`/admin/locations/${props.location.id}`, {
         onError: () => {
             toast.error("Unable to delete location. Please try again.");
+        },
+        onFinish: () => {
+            deleting.value = false;
         },
     });
 };
@@ -37,17 +58,18 @@ const deleteLocation = () => {
     >
         <div class="view-shell">
             <div class="view-header">
-                <Link href="/admin/locations" class="back-link">
+                <Link href="/admin/locations" prefetch class="back-link">
                     ← Back to locations
                 </Link>
                 <div class="view-actions">
                     <Link
                         :href="`/admin/locations/${location.id}/edit`"
+                        prefetch
                         class="edit-btn"
                     >
                         Edit
                     </Link>
-                    <button type="button" class="delete-btn" @click="deleteLocation">
+                    <button type="button" class="delete-btn" @click="openDeleteModal">
                         Delete
                     </button>
                 </div>
@@ -119,6 +141,18 @@ const deleteLocation = () => {
                 </div>
             </section>
         </div>
+
+        <ConfirmDialog
+            :open="confirmOpen"
+            :title="deleteTitle"
+            :description="deleteDescription"
+            confirm-label="Delete location"
+            cancel-label="Cancel"
+            :loading="deleting"
+            destructive
+            @confirm="confirmDelete"
+            @cancel="closeDeleteModal"
+        />
     </AdminLayout>
 </template>
 

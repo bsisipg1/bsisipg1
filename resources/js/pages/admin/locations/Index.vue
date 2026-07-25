@@ -1,6 +1,8 @@
 <script setup>
 import { Link, router } from "@inertiajs/vue3";
+import { computed, ref } from "vue";
 import { toast } from "vue-sonner";
+import ConfirmDialog from "../../../components/ConfirmDialog.vue";
 import AdminLayout from "../../../layouts/AdminLayout.vue";
 import { useFlashToast } from "../../../composables/useFlashToast";
 
@@ -13,18 +15,54 @@ defineProps({
 
 useFlashToast();
 
-const deleteLocation = (location) => {
-    if (
-        !confirm(
-            `Delete "${location.name}"? This action cannot be undone.`,
-        )
-    ) {
+const confirmOpen = ref(false);
+const deleting = ref(false);
+const locationToDelete = ref(null);
+
+const deleteTitle = computed(
+    () => `Delete ${locationToDelete.value?.name ?? "location"}?`,
+);
+
+const deleteDescription = computed(() => {
+    if (!locationToDelete.value) {
+        return "";
+    }
+
+    return `This will permanently remove "${locationToDelete.value.name}" and its related media. This action cannot be undone.`;
+});
+
+const openDeleteModal = (location) => {
+    locationToDelete.value = location;
+    confirmOpen.value = true;
+};
+
+const closeDeleteModal = () => {
+    if (deleting.value) {
         return;
     }
 
-    router.delete(`/admin/locations/${location.id}`, {
+    confirmOpen.value = false;
+    locationToDelete.value = null;
+};
+
+const confirmDelete = () => {
+    if (!locationToDelete.value) {
+        return;
+    }
+
+    deleting.value = true;
+
+    router.delete(`/admin/locations/${locationToDelete.value.id}`, {
+        preserveScroll: true,
+        onSuccess: () => {
+            confirmOpen.value = false;
+            locationToDelete.value = null;
+        },
         onError: () => {
             toast.error("Unable to delete location. Please try again.");
+        },
+        onFinish: () => {
+            deleting.value = false;
         },
     });
 };
@@ -40,7 +78,11 @@ const deleteLocation = (location) => {
                 <h2>Registered Locations</h2>
                 <p>{{ locations.length }} location(s) on record</p>
             </div>
-            <Link href="/admin/locations/create" class="create-btn">
+            <Link
+                href="/admin/locations/create"
+                prefetch
+                class="create-btn"
+            >
                 + Create Location
             </Link>
         </div>
@@ -90,12 +132,14 @@ const deleteLocation = (location) => {
                                 <div class="action-group">
                                     <Link
                                         :href="`/admin/locations/${location.id}`"
+                                        prefetch="click"
                                         class="action-btn view"
                                     >
                                         View
                                     </Link>
                                     <Link
                                         :href="`/admin/locations/${location.id}/edit`"
+                                        prefetch="click"
                                         class="action-btn edit"
                                     >
                                         Edit
@@ -103,7 +147,7 @@ const deleteLocation = (location) => {
                                     <button
                                         type="button"
                                         class="action-btn delete"
-                                        @click="deleteLocation(location)"
+                                        @click="openDeleteModal(location)"
                                     >
                                         Delete
                                     </button>
@@ -163,12 +207,14 @@ const deleteLocation = (location) => {
                 <div class="admin-mobile-card-actions">
                     <Link
                         :href="`/admin/locations/${location.id}`"
+                        prefetch="click"
                         class="action-btn view"
                     >
                         View
                     </Link>
                     <Link
                         :href="`/admin/locations/${location.id}/edit`"
+                        prefetch="click"
                         class="action-btn edit"
                     >
                         Edit
@@ -176,7 +222,7 @@ const deleteLocation = (location) => {
                     <button
                         type="button"
                         class="action-btn delete"
-                        @click="deleteLocation(location)"
+                        @click="openDeleteModal(location)"
                     >
                         Delete
                     </button>
@@ -190,10 +236,26 @@ const deleteLocation = (location) => {
             <p>
                 Start by creating the first official tourism location for Baao.
             </p>
-            <Link href="/admin/locations/create" class="create-btn">
+            <Link
+                href="/admin/locations/create"
+                prefetch
+                class="create-btn"
+            >
                 + Create Location
             </Link>
         </section>
+
+        <ConfirmDialog
+            :open="confirmOpen"
+            :title="deleteTitle"
+            :description="deleteDescription"
+            confirm-label="Delete location"
+            cancel-label="Cancel"
+            :loading="deleting"
+            destructive
+            @confirm="confirmDelete"
+            @cancel="closeDeleteModal"
+        />
     </AdminLayout>
 </template>
 

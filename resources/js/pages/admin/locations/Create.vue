@@ -127,7 +127,7 @@ onMounted(() => {
     >
         <div class="form-shell">
             <div class="form-header">
-                <Link href="/admin/locations" class="back-link">
+                <Link href="/admin/locations" prefetch class="back-link">
                     ← Back to locations
                 </Link>
                 <h2>New Location Record</h2>
@@ -390,7 +390,7 @@ onMounted(() => {
                 </section>
 
                 <div class="form-actions">
-                    <Link href="/admin/locations" class="cancel-btn">
+                    <Link href="/admin/locations" prefetch class="cancel-btn">
                         Cancel
                     </Link>
                     <button

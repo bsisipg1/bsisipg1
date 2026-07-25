@@ -54,7 +54,7 @@ const submit = () => {
     >
         <div class="form-shell">
             <div class="form-header">
-                <Link href="/admin/settings" class="back-link">
+                <Link href="/admin/settings" prefetch class="back-link">
                     ← Back to settings
                 </Link>
                 <h2>Edit Hero Section</h2>
@@ -173,7 +173,7 @@ const submit = () => {
                 </div>
 
                 <div class="form-actions">
-                    <Link href="/admin/settings" class="cancel-btn">
+                    <Link href="/admin/settings" prefetch class="cancel-btn">
                         Cancel
                     </Link>
                     <button

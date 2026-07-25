@@ -1,6 +1,6 @@
 <script setup>
-import { Link, useForm, usePage } from "@inertiajs/vue3";
-import { computed, onMounted, ref, watch } from "vue";
+import { Link, router, useForm, usePage } from "@inertiajs/vue3";
+import { computed, onMounted, onUnmounted, ref, watch } from "vue";
 
 defineProps({
     title: {
@@ -17,8 +17,12 @@ const page = usePage();
 const user = computed(() => page.props.auth.user);
 const sidebarOpen = ref(false);
 const sidebarCollapsed = ref(false);
+const navigating = ref(false);
 
 const SIDEBAR_STORAGE_KEY = "baao-admin-sidebar-collapsed";
+
+let removeStartListener = () => {};
+let removeFinishListener = () => {};
 
 onMounted(() => {
     try {
@@ -27,6 +31,18 @@ onMounted(() => {
     } catch {
         // Ignore storage access errors.
     }
+
+    removeStartListener = router.on("start", () => {
+        navigating.value = true;
+    });
+    removeFinishListener = router.on("finish", () => {
+        navigating.value = false;
+    });
+});
+
+onUnmounted(() => {
+    removeStartListener();
+    removeFinishListener();
 });
 
 watch(sidebarCollapsed, (collapsed) => {
@@ -78,9 +94,15 @@ const navGroups = [
         label: "Administration",
         items: [
             {
-                label: "Users",
-                href: "/admin/users",
-                match: "/admin/users",
+                label: "Administrators",
+                href: "/admin/admins",
+                match: "/admin/admins",
+                icon: "admins",
+            },
+            {
+                label: "App Users",
+                href: "/admin/app-users",
+                match: "/admin/app-users",
                 icon: "users",
             },
             {
@@ -186,7 +208,9 @@ const toggleSidebar = () => {
                         :key="item.label"
                         :href="item.href"
                         :title="item.label"
-                        class="admin-nav-link flex items-center rounded-md text-sm font-semibold transition-all duration-150"
+                        :prefetch="['mount', 'hover']"
+                        cache-for="60s"
+                        class="admin-nav-link flex items-center rounded-md text-sm font-semibold transition-colors duration-100"
                         :class="[
                             sidebarCollapsed
                                 ? 'justify-center px-0 py-2.5'
@@ -194,6 +218,7 @@ const toggleSidebar = () => {
                             isActive(item.match)
                                 ? 'is-active bg-white text-primary shadow-sm'
                                 : 'text-white/85 hover:bg-white/10 hover:text-white',
+                            navigating ? 'pointer-events-none' : '',
                         ]"
                         @click="closeSidebar"
                     >
@@ -240,6 +265,19 @@ const toggleSidebar = () => {
                             >
                                 <rect x="3" y="4" width="18" height="18" rx="2" />
                                 <path d="M16 2v4M8 2v4M3 10h18" />
+                            </svg>
+                            <svg
+                                v-else-if="item.icon === 'admins'"
+                                viewBox="0 0 24 24"
+                                fill="none"
+                                stroke="currentColor"
+                                stroke-width="2"
+                                class="size-4"
+                            >
+                                <path
+                                    d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"
+                                />
+                                <path d="m9 12 2 2 4-4" />
                             </svg>
                             <svg
                                 v-else-if="item.icon === 'users'"
@@ -293,7 +331,8 @@ const toggleSidebar = () => {
             >
                 <Link
                     href="/"
-                    class="flex w-full items-center justify-center gap-2 rounded-md border border-white/20 bg-white/8 text-xs font-bold text-white transition-colors hover:bg-white/14"
+                    prefetch
+                    class="flex w-full items-center justify-center gap-2 rounded-md border border-white/20 bg-white/8 text-xs font-bold text-white transition-colors duration-100 hover:bg-white/14"
                     :class="sidebarCollapsed ? 'px-2 py-2.5' : 'px-3 py-2.5'"
                     :title="sidebarCollapsed ? 'View public website' : undefined"
                     @click="closeSidebar"
@@ -403,7 +442,10 @@ const toggleSidebar = () => {
             <main
                 class="admin-main-canvas min-h-0 flex-1 overflow-y-auto p-3 md:p-4"
             >
-                <div class="w-full animate-admin-in">
+                <div
+                    class="w-full transition-opacity duration-75"
+                    :class="navigating ? 'opacity-55' : 'opacity-100'"
+                >
                     <slot />
                 </div>
             </main>
@@ -455,18 +497,7 @@ const toggleSidebar = () => {
         inset 3px 0 0 0 var(--color-gov-gold);
 }
 
-@keyframes admin-in {
-    from {
-        opacity: 0;
-        transform: translateY(6px);
-    }
-    to {
-        opacity: 1;
-        transform: translateY(0);
-    }
-}
-
-.animate-admin-in {
-    animation: admin-in 0.35s ease-out;
+.admin-nav-link:active:not(.is-active) {
+    background: rgb(255 255 255 / 0.16);
 }
 </style>

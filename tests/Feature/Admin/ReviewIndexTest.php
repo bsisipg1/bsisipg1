@@ -73,7 +73,7 @@ test('admin reviews page ignores ratings from administrators', function () {
 });
 
 test('guest cannot access admin reviews page', function () {
-    $this->get('/admin/reviews')->assertRedirect('/login');
+    $this->get('/admin/reviews')->assertRedirect('/admin/login');
 });
 
 test('admin can view a single app user review', function () {

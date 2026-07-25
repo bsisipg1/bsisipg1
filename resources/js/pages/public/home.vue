@@ -580,7 +580,7 @@ onBeforeUnmount(() => {
                             </div>
                         </Transition>
                     </div>
-                    <Link href="/login" class="ghost-btn">Login</Link>
+                    <Link href="/admin/login" class="ghost-btn">Staff Login</Link>
                 </div>
 
                 <button
@@ -633,11 +633,11 @@ onBeforeUnmount(() => {
                     </div>
                     <div class="mobile-auth">
                         <Link
-                            href="/login"
+                            href="/admin/login"
                             class="mobile-login-btn"
                             @click="mobileMenuOpen = false"
                         >
-                            Login
+                            Staff Login
                         </Link>
                     </div>
                 </nav>

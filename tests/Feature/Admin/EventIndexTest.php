@@ -37,5 +37,5 @@ test('admin events page lists registered events', function () {
 });
 
 test('guest cannot access admin events page', function () {
-    $this->get('/admin/events')->assertRedirect('/login');
+    $this->get('/admin/events')->assertRedirect('/admin/login');
 });

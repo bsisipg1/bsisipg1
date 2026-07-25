@@ -20,7 +20,7 @@ return Application::configure(basePath: dirname(__DIR__))
             HandleInertiaRequests::class,
         ]);
 
-        $middleware->redirectGuestsTo('/login');
+        $middleware->redirectGuestsTo('/admin/login');
 
         $middleware->alias([
             'admin' => EnsureUserIsAdmin::class,

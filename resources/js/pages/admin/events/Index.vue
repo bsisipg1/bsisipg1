@@ -1,6 +1,8 @@
 <script setup>
 import { Link, router } from "@inertiajs/vue3";
+import { computed, ref } from "vue";
 import { toast } from "vue-sonner";
+import ConfirmDialog from "../../../components/ConfirmDialog.vue";
 import AdminLayout from "../../../layouts/AdminLayout.vue";
 import { useFlashToast } from "../../../composables/useFlashToast";
 
@@ -13,14 +15,54 @@ defineProps({
 
 useFlashToast();
 
-const deleteEvent = (event) => {
-    if (!confirm(`Delete "${event.title}"? This action cannot be undone.`)) {
+const confirmOpen = ref(false);
+const deleting = ref(false);
+const eventToDelete = ref(null);
+
+const deleteTitle = computed(
+    () => `Delete ${eventToDelete.value?.title ?? "event"}?`,
+);
+
+const deleteDescription = computed(() => {
+    if (!eventToDelete.value) {
+        return "";
+    }
+
+    return `This will permanently remove "${eventToDelete.value.title}". This action cannot be undone.`;
+});
+
+const openDeleteModal = (event) => {
+    eventToDelete.value = event;
+    confirmOpen.value = true;
+};
+
+const closeDeleteModal = () => {
+    if (deleting.value) {
         return;
     }
 
-    router.delete(`/admin/events/${event.id}`, {
+    confirmOpen.value = false;
+    eventToDelete.value = null;
+};
+
+const confirmDelete = () => {
+    if (!eventToDelete.value) {
+        return;
+    }
+
+    deleting.value = true;
+
+    router.delete(`/admin/events/${eventToDelete.value.id}`, {
+        preserveScroll: true,
+        onSuccess: () => {
+            confirmOpen.value = false;
+            eventToDelete.value = null;
+        },
         onError: () => {
             toast.error("Unable to delete event. Please try again.");
+        },
+        onFinish: () => {
+            deleting.value = false;
         },
     });
 };
@@ -36,7 +78,7 @@ const deleteEvent = (event) => {
                 <h2>Tourism Events</h2>
                 <p>{{ events.length }} event(s) on record</p>
             </div>
-            <Link href="/admin/events/create" class="create-btn">
+            <Link href="/admin/events/create" prefetch class="create-btn">
                 + Create Event
             </Link>
         </div>
@@ -104,12 +146,14 @@ const deleteEvent = (event) => {
                                 <div class="flex flex-wrap gap-2">
                                     <Link
                                         :href="`/admin/events/${event.id}`"
+                                        prefetch="click"
                                         class="rounded-md border px-2.5 py-1 text-xs font-semibold text-foreground hover:border-tourism-blue hover:text-tourism-blue"
                                     >
                                         View
                                     </Link>
                                     <Link
                                         :href="`/admin/events/${event.id}/edit`"
+                                        prefetch="click"
                                         class="rounded-md border px-2.5 py-1 text-xs font-semibold text-foreground hover:border-tourism hover:text-tourism-dark"
                                     >
                                         Edit
@@ -117,7 +161,7 @@ const deleteEvent = (event) => {
                                     <button
                                         type="button"
                                         class="rounded-md border px-2.5 py-1 text-xs font-semibold text-destructive hover:bg-destructive/5"
-                                        @click="deleteEvent(event)"
+                                        @click="openDeleteModal(event)"
                                     >
                                         Delete
                                     </button>
@@ -170,12 +214,14 @@ const deleteEvent = (event) => {
                 <div class="admin-mobile-card-actions">
                     <Link
                         :href="`/admin/events/${event.id}`"
+                        prefetch="click"
                         class="rounded-md border px-2.5 py-1 text-xs font-semibold text-foreground"
                     >
                         View
                     </Link>
                     <Link
                         :href="`/admin/events/${event.id}/edit`"
+                        prefetch="click"
                         class="rounded-md border px-2.5 py-1 text-xs font-semibold text-foreground"
                     >
                         Edit
@@ -183,7 +229,7 @@ const deleteEvent = (event) => {
                     <button
                         type="button"
                         class="rounded-md border px-2.5 py-1 text-xs font-semibold text-destructive"
-                        @click="deleteEvent(event)"
+                        @click="openDeleteModal(event)"
                     >
                         Delete
                     </button>
@@ -198,9 +244,25 @@ const deleteEvent = (event) => {
                 Create the first official tourism event for the mobile app and
                 public listings.
             </p>
-            <Link href="/admin/events/create" class="create-btn mt-4">
+            <Link
+                href="/admin/events/create"
+                prefetch
+                class="create-btn mt-4"
+            >
                 + Create Event
             </Link>
         </section>
+
+        <ConfirmDialog
+            :open="confirmOpen"
+            :title="deleteTitle"
+            :description="deleteDescription"
+            confirm-label="Delete event"
+            cancel-label="Cancel"
+            :loading="deleting"
+            destructive
+            @confirm="confirmDelete"
+            @cancel="closeDeleteModal"
+        />
     </AdminLayout>
 </template>

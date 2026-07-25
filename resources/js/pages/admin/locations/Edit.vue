@@ -141,7 +141,7 @@ const submit = () => {
     >
         <div class="form-shell">
             <div class="form-header">
-                <Link href="/admin/locations" class="back-link">
+                <Link href="/admin/locations" prefetch class="back-link">
                     ← Back to locations
                 </Link>
                 <h2>Edit Location Record</h2>

@@ -1,7 +1,8 @@
 <script setup>
 import { Link, router, useForm } from "@inertiajs/vue3";
-import { ref } from "vue";
+import { computed, ref } from "vue";
 import { toast } from "vue-sonner";
+import ConfirmDialog from "../../components/ConfirmDialog.vue";
 import AdminLayout from "../../layouts/AdminLayout.vue";
 import {
     toastFormErrors,
@@ -78,18 +79,67 @@ const submitCreate = () => {
     });
 };
 
-const deleteSection = (section) => {
-    const label = section.title || `Hero #${section.id}`;
+const confirmOpen = ref(false);
+const deleting = ref(false);
+const sectionToDelete = ref(null);
 
-    if (!confirm(`Remove "${label}" from the app hero?`)) {
+const sectionLabel = computed(() => {
+    if (!sectionToDelete.value) {
+        return "hero section";
+    }
+
+    return (
+        sectionToDelete.value.title || `Hero #${sectionToDelete.value.id}`
+    );
+});
+
+const deleteTitle = computed(() => `Remove ${sectionLabel.value}?`);
+
+const deleteDescription = computed(() => {
+    if (!sectionToDelete.value) {
+        return "";
+    }
+
+    return `This will remove "${sectionLabel.value}" from the app hero. This action cannot be undone.`;
+});
+
+const openDeleteModal = (section) => {
+    sectionToDelete.value = section;
+    confirmOpen.value = true;
+};
+
+const closeDeleteModal = () => {
+    if (deleting.value) {
         return;
     }
 
-    router.delete(`/admin/settings/hero-sections/${section.id}`, {
-        onError: () => {
-            toast.error("Unable to remove hero section. Please try again.");
+    confirmOpen.value = false;
+    sectionToDelete.value = null;
+};
+
+const confirmDelete = () => {
+    if (!sectionToDelete.value) {
+        return;
+    }
+
+    deleting.value = true;
+
+    router.delete(
+        `/admin/settings/hero-sections/${sectionToDelete.value.id}`,
+        {
+            preserveScroll: true,
+            onSuccess: () => {
+                confirmOpen.value = false;
+                sectionToDelete.value = null;
+            },
+            onError: () => {
+                toast.error("Unable to remove hero section. Please try again.");
+            },
+            onFinish: () => {
+                deleting.value = false;
+            },
         },
-    });
+    );
 };
 </script>
 
@@ -249,6 +299,7 @@ const deleteSection = (section) => {
                                     <div class="action-group">
                                         <Link
                                             :href="`/admin/settings/hero-sections/${section.id}/edit`"
+                                            prefetch="click"
                                             class="action-btn edit"
                                         >
                                             Edit
@@ -256,7 +307,7 @@ const deleteSection = (section) => {
                                         <button
                                             type="button"
                                             class="action-btn delete"
-                                            @click="deleteSection(section)"
+                                            @click="openDeleteModal(section)"
                                         >
                                             Delete
                                         </button>
@@ -324,6 +375,7 @@ const deleteSection = (section) => {
                     <div class="admin-mobile-card-actions">
                         <Link
                             :href="`/admin/settings/hero-sections/${section.id}/edit`"
+                            prefetch="click"
                             class="action-btn edit"
                         >
                             Edit
@@ -331,7 +383,7 @@ const deleteSection = (section) => {
                         <button
                             type="button"
                             class="action-btn delete"
-                            @click="deleteSection(section)"
+                            @click="openDeleteModal(section)"
                         >
                             Delete
                         </button>
@@ -439,6 +491,18 @@ const deleteSection = (section) => {
                 </div>
             </form>
         </section>
+
+        <ConfirmDialog
+            :open="confirmOpen"
+            :title="deleteTitle"
+            :description="deleteDescription"
+            confirm-label="Remove hero"
+            cancel-label="Cancel"
+            :loading="deleting"
+            destructive
+            @confirm="confirmDelete"
+            @cancel="closeDeleteModal"
+        />
     </AdminLayout>
 </template>
 

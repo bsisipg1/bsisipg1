@@ -107,6 +107,15 @@
         color: var(--color-muted-foreground);
     }
 
+    .create-btn,
+    .action-btn,
+    .submit-btn,
+    .cancel-btn,
+    .back-link {
+        touch-action: manipulation;
+        -webkit-tap-highlight-color: transparent;
+    }
+
     .create-btn {
         display: inline-flex;
         align-items: center;
@@ -121,10 +130,12 @@
         font-weight: 700;
         white-space: nowrap;
         box-shadow: var(--shadow-sm);
+        cursor: pointer;
         transition:
-            background 0.2s ease,
-            transform 0.15s ease,
-            box-shadow 0.2s ease;
+            background 0.1s ease,
+            transform 0.08s ease,
+            box-shadow 0.1s ease,
+            opacity 0.1s ease;
     }
 
     .create-btn:hover {
@@ -133,7 +144,8 @@
     }
 
     .create-btn:active {
-        transform: translateY(1px);
+        transform: translateY(1px) scale(0.98);
+        opacity: 0.92;
     }
 
     .table-shell {
@@ -386,8 +398,9 @@
         color: var(--color-primary-foreground);
         box-shadow: var(--shadow-sm);
         transition:
-            background 0.2s ease,
-            transform 0.15s ease;
+            background 0.1s ease,
+            transform 0.08s ease,
+            opacity 0.1s ease;
     }
 
     .submit-btn:hover:not(:disabled) {
@@ -395,7 +408,8 @@
     }
 
     .submit-btn:active:not(:disabled) {
-        transform: translateY(1px);
+        transform: translateY(1px) scale(0.98);
+        opacity: 0.92;
     }
 
     .submit-btn:disabled {
@@ -407,12 +421,12 @@
         border-top: 3px solid var(--color-primary);
         box-shadow: var(--shadow-admin);
         transition:
-            transform 0.2s ease,
-            box-shadow 0.2s ease;
+            transform 0.12s ease,
+            box-shadow 0.12s ease;
     }
 
     .admin-stat-card:hover {
-        transform: translateY(-2px);
+        transform: translateY(-1px);
         box-shadow: var(--shadow-admin-lg);
     }
 
@@ -454,9 +468,16 @@
         text-decoration: none;
         color: var(--color-foreground);
         transition:
-            border-color 0.2s ease,
-            color 0.2s ease,
-            background 0.2s ease;
+            border-color 0.1s ease,
+            color 0.1s ease,
+            background 0.1s ease,
+            transform 0.08s ease,
+            opacity 0.1s ease;
+    }
+
+    .action-btn:active {
+        transform: scale(0.97);
+        opacity: 0.9;
     }
 
     .action-btn.view:hover {
