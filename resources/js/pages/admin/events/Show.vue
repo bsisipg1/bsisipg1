@@ -73,12 +73,12 @@ const deleteEvent = () => {
                 <div class="space-y-4 p-6">
                     <div class="flex flex-wrap items-center gap-2">
                         <span
-                            class="inline-flex rounded-full border border-tourism/20 bg-tourism/10 px-2.5 py-0.5 text-xs font-semibold text-tourism-dark"
+                            class="inline-flex rounded-md border border-tourism/20 bg-tourism/10 px-2.5 py-0.5 text-xs font-semibold text-tourism-dark"
                         >
                             {{ event.type_label }}
                         </span>
                         <span
-                            class="inline-flex rounded-full px-2.5 py-0.5 text-xs font-semibold"
+                            class="inline-flex rounded-md px-2.5 py-0.5 text-xs font-semibold"
                             :class="
                                 event.is_active
                                     ? 'bg-tourism/10 text-tourism-dark'

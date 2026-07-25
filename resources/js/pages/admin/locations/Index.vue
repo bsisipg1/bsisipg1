@@ -229,8 +229,9 @@ const deleteLocation = (location) => {
 .category-pill {
     display: inline-block;
     padding: 0.25rem 0.55rem;
-    border-radius: 999px;
-    background: hsl(174 72% 35% / 0.1);
+    border-radius: 0.35rem;
+    border: 1px solid color-mix(in srgb, var(--color-primary) 18%, transparent);
+    background: color-mix(in srgb, var(--color-primary) 10%, transparent);
     color: var(--color-primary);
     font-size: 0.72rem;
     font-weight: 700;

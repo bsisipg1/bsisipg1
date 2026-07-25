@@ -1360,12 +1360,6 @@ onBeforeUnmount(() => {
                         Official tourism portal of Baao, Camarines Sur. Discover
                         the beauty, culture, and warmth of our town.
                     </p>
-                    <div class="social-row">
-                        <a href="#" aria-label="Facebook">f</a>
-                        <a href="#" aria-label="Instagram">◎</a>
-                        <a href="#" aria-label="X">x</a>
-                        <a href="#" aria-label="YouTube">▶</a>
-                    </div>
                 </section>
 
                 <section>
@@ -3175,26 +3169,6 @@ h4 {
     line-height: 1.6;
     font-size: 0.9rem;
     max-width: 22rem;
-}
-.social-row {
-    display: flex;
-    gap: 0.6rem;
-}
-.social-row a {
-    width: 2.4rem;
-    height: 2.4rem;
-    border-radius: 50%;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    background: rgba(255, 255, 255, 0.1);
-    color: #ffffff;
-    text-decoration: none;
-    font-weight: 700;
-    transition: background 0.2s ease;
-}
-.social-row a:hover {
-    background: var(--accent-soft);
 }
 .site-footer h4 {
     color: #ffffff;

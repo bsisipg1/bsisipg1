@@ -337,7 +337,7 @@ const submit = () => {
 .field select:focus,
 .field textarea:focus {
     border-color: var(--color-primary);
-    box-shadow: 0 0 0 3px hsl(174 72% 35% / 0.12);
+    box-shadow: 0 0 0 3px color-mix(in srgb, var(--color-primary) 12%, transparent);
 }
 
 .field textarea {
@@ -415,7 +415,7 @@ const submit = () => {
     display: grid;
     place-items: center;
     border-radius: 50%;
-    background: hsl(174 72% 35% / 0.1);
+    background: color-mix(in srgb, var(--color-primary) 10%, transparent);
     color: var(--color-primary);
     font-size: 1.35rem;
     font-weight: 700;

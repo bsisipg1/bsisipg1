@@ -343,7 +343,7 @@ const truncateComment = (comment, length = 90) => {
 .user-avatar.placeholder {
     display: grid;
     place-items: center;
-    background: hsl(174 72% 35% / 0.12);
+    background: color-mix(in srgb, var(--color-primary) 12%, transparent);
     color: var(--color-primary);
     font-size: 0.78rem;
     font-weight: 800;

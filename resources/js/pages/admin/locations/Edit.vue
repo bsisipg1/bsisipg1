@@ -427,7 +427,7 @@ const submit = () => {
     border-bottom: 1px solid #e2e8f0;
     background: linear-gradient(
         90deg,
-        hsl(174 72% 35% / 0.08) 0%,
+        color-mix(in srgb, var(--color-primary) 8%, transparent) 0%,
         rgba(2, 132, 199, 0.05) 100%
     );
 }
@@ -510,7 +510,7 @@ const submit = () => {
 .field select:focus,
 .field textarea:focus {
     border-color: var(--color-primary);
-    box-shadow: 0 0 0 3px hsl(174 72% 35% / 0.12);
+    box-shadow: 0 0 0 3px color-mix(in srgb, var(--color-primary) 12%, transparent);
 }
 
 .field textarea {
@@ -527,8 +527,8 @@ const submit = () => {
 .geo-banner {
     padding: 0.7rem 0.8rem;
     border-radius: 0.6rem;
-    border: 1px solid hsl(174 72% 35% / 0.2);
-    background: hsl(174 72% 35% / 0.08);
+    border: 1px solid color-mix(in srgb, var(--color-primary) 20%, transparent);
+    background: color-mix(in srgb, var(--color-primary) 8%, transparent);
     color: var(--color-primary);
     font-size: 0.82rem;
     font-weight: 600;
@@ -647,7 +647,7 @@ const submit = () => {
 
 .add-gallery-btn {
     border: 1px solid var(--color-primary);
-    background: hsl(174 72% 35% / 0.08);
+    background: color-mix(in srgb, var(--color-primary) 8%, transparent);
     color: var(--color-primary);
     border-radius: 0.6rem;
     padding: 0.55rem 0.9rem;
@@ -708,7 +708,7 @@ const submit = () => {
 
 .gallery-badge {
     right: 0.45rem;
-    background: hsl(174 72% 35% / 0.92);
+    background: color-mix(in srgb, var(--color-primary) 92%, transparent);
     color: #ffffff;
 }
 

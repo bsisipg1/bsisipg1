@@ -312,7 +312,7 @@ const confirmDelete = () => {
 .user-avatar.placeholder {
     display: grid;
     place-items: center;
-    background: hsl(174 72% 35% / 0.12);
+    background: color-mix(in srgb, var(--color-primary) 12%, transparent);
     color: var(--color-primary);
     font-size: 0.82rem;
     font-weight: 800;
@@ -333,7 +333,7 @@ const confirmDelete = () => {
 .verified-pill {
     display: inline-block;
     padding: 0.25rem 0.55rem;
-    border-radius: 999px;
+    border-radius: 0.35rem;
     font-size: 0.72rem;
     font-weight: 700;
 }
@@ -344,7 +344,7 @@ const confirmDelete = () => {
 }
 
 .role-pill.appuser {
-    background: hsl(174 72% 35% / 0.1);
+    background: color-mix(in srgb, var(--color-primary) 10%, transparent);
     color: var(--color-primary);
 }
 
@@ -359,7 +359,7 @@ const confirmDelete = () => {
 }
 
 .verified-pill.verified {
-    background: hsl(174 72% 35% / 0.12);
+    background: color-mix(in srgb, var(--color-primary) 12%, transparent);
     color: var(--color-primary);
 }
 

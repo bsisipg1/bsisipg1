@@ -450,8 +450,9 @@ const deleteSection = (section) => {
 
 .count-badge {
     padding: 0.35rem 0.65rem;
-    border-radius: 999px;
-    background: hsl(174 72% 35% / 0.1);
+    border-radius: 0.35rem;
+    border: 1px solid color-mix(in srgb, var(--color-primary) 18%, transparent);
+    background: color-mix(in srgb, var(--color-primary) 10%, transparent);
     color: var(--color-primary);
     font-size: 0.78rem;
     font-weight: 700;
@@ -507,7 +508,7 @@ const deleteSection = (section) => {
 .status-pill {
     display: inline-block;
     padding: 0.25rem 0.55rem;
-    border-radius: 999px;
+    border-radius: 0.35rem;
     font-size: 0.72rem;
     font-weight: 700;
     text-transform: uppercase;
@@ -524,7 +525,7 @@ const deleteSection = (section) => {
 }
 
 .status-pill.active {
-    background: hsl(174 72% 35% / 0.12);
+    background: color-mix(in srgb, var(--color-primary) 12%, transparent);
     color: var(--color-primary);
 }
 
@@ -617,7 +618,7 @@ const deleteSection = (section) => {
 .field select:focus,
 .field textarea:focus {
     border-color: var(--color-primary);
-    box-shadow: 0 0 0 3px hsl(174 72% 35% / 0.12);
+    box-shadow: 0 0 0 3px color-mix(in srgb, var(--color-primary) 12%, transparent);
 }
 
 .field-error {
@@ -636,7 +637,7 @@ const deleteSection = (section) => {
 .pick-media-btn {
     align-self: flex-start;
     border: 1px solid var(--color-primary);
-    background: hsl(174 72% 35% / 0.08);
+    background: color-mix(in srgb, var(--color-primary) 8%, transparent);
     color: var(--color-primary);
     border-radius: var(--radius-md);
     padding: 0.5rem 0.8rem;

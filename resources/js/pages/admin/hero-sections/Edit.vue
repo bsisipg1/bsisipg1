@@ -207,7 +207,7 @@ const submit = () => {
     border-bottom: 1px solid #e2e8f0;
     background: linear-gradient(
         90deg,
-        hsl(174 72% 35% / 0.08) 0%,
+        color-mix(in srgb, var(--color-primary) 8%, transparent) 0%,
         rgba(2, 132, 199, 0.05) 100%
     );
 }
@@ -285,7 +285,7 @@ const submit = () => {
 .field select:focus,
 .field textarea:focus {
     border-color: var(--color-primary);
-    box-shadow: 0 0 0 3px hsl(174 72% 35% / 0.12);
+    box-shadow: 0 0 0 3px color-mix(in srgb, var(--color-primary) 12%, transparent);
 }
 
 .field textarea {
@@ -302,7 +302,7 @@ const submit = () => {
 .pick-media-btn {
     align-self: flex-start;
     border: 1px solid var(--color-primary);
-    background: hsl(174 72% 35% / 0.08);
+    background: color-mix(in srgb, var(--color-primary) 8%, transparent);
     color: var(--color-primary);
     border-radius: 0.55rem;
     padding: 0.5rem 0.8rem;

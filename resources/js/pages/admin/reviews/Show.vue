@@ -206,7 +206,7 @@ const starLabel = (rating) => `${rating} out of 5 stars`;
     display: inline-block;
     padding: 0.2rem 0.55rem;
     border-radius: 999px;
-    background: hsl(174 72% 35% / 0.1);
+    background: color-mix(in srgb, var(--color-primary) 10%, transparent);
     color: var(--color-primary);
     font-size: 0.68rem;
     font-weight: 700;
@@ -240,7 +240,7 @@ const starLabel = (rating) => `${rating} out of 5 stars`;
 .user-avatar.placeholder {
     display: grid;
     place-items: center;
-    background: hsl(174 72% 35% / 0.12);
+    background: color-mix(in srgb, var(--color-primary) 12%, transparent);
     color: var(--color-primary);
     font-size: 0.82rem;
     font-weight: 800;

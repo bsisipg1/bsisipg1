@@ -1,5 +1,6 @@
 <script setup>
 import { Link } from "@inertiajs/vue3";
+import { computed } from "vue";
 import AdminLayout from "../../layouts/AdminLayout.vue";
 
 defineProps({
@@ -17,27 +18,39 @@ const maxRating = 5;
 
 const barWidth = (rating) => `${(rating / maxRating) * 100}%`;
 
+const todayLabel = computed(() =>
+    new Intl.DateTimeFormat("en-PH", {
+        weekday: "long",
+        year: "numeric",
+        month: "long",
+        day: "numeric",
+    }).format(new Date()),
+);
+
 const statCards = [
     {
         key: "locations",
         label: "Total Locations",
         valueKey: "locations_count",
-        hint: "+ registered tourism spots",
+        hint: "Registered tourism spots",
         icon: "map",
+        accent: "navy",
     },
     {
         key: "users",
         label: "App Users",
         valueKey: "app_users_count",
-        hint: "+ mobile app accounts",
+        hint: "Mobile app accounts",
         icon: "users",
+        accent: "teal",
     },
     {
         key: "reviews",
         label: "App Reviews",
         valueKey: "reviews_count",
-        hint: "+ ratings submitted",
+        hint: "Ratings submitted",
         icon: "star",
+        accent: "gold",
     },
     {
         key: "status",
@@ -45,6 +58,7 @@ const statCards = [
         value: "Online",
         hint: "All services operational",
         icon: "activity",
+        accent: "navy",
     },
 ];
 
@@ -54,6 +68,12 @@ const quickActions = [
         description: "Register a tourism destination",
         href: "/admin/locations/create",
         icon: "plus",
+    },
+    {
+        label: "Create event",
+        description: "Publish festivals and gatherings",
+        href: "/admin/events/create",
+        icon: "calendar",
     },
     {
         label: "View app reviews",
@@ -82,18 +102,45 @@ const quickActions = [
         description="Overview of tourism data, activity, and system status."
     >
         <div class="space-y-4 md:space-y-6">
+            <section class="welcome-banner">
+                <div class="welcome-copy">
+                    <p class="welcome-eyebrow">
+                        Local Government Unit · Municipality of Baao
+                    </p>
+                    <h2>Tourism Management Dashboard</h2>
+                    <p class="welcome-text">
+                        Monitor destinations, community events, and visitor
+                        feedback from one official portal.
+                    </p>
+                    <p class="welcome-date">{{ todayLabel }}</p>
+                </div>
+                <div class="welcome-status" aria-live="polite">
+                    <span class="status-dot" aria-hidden="true" />
+                    <div>
+                        <p class="status-label">Portal Status</p>
+                        <p class="status-value">Operational</p>
+                    </div>
+                </div>
+            </section>
+
             <div class="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
                 <div
-                    v-for="card in statCards"
+                    v-for="(card, index) in statCards"
                     :key="card.key"
                     class="admin-stat-card rounded-lg border bg-card text-card-foreground"
+                    :class="`accent-${card.accent}`"
+                    :style="{ animationDelay: `${index * 60}ms` }"
                 >
-                    <div class="flex flex-row items-center justify-between p-6 pb-2">
-                        <p class="text-sm font-medium text-muted-foreground">
+                    <div
+                        class="flex flex-row items-center justify-between p-5 pb-2"
+                    >
+                        <p
+                            class="text-sm font-semibold text-muted-foreground"
+                        >
                             {{ card.label }}
                         </p>
                         <div
-                            class="stat-icon flex size-8 items-center justify-center rounded-md"
+                            class="stat-icon flex size-9 items-center justify-center rounded-md"
                         >
                             <svg
                                 v-if="card.icon === 'map'"
@@ -147,14 +194,16 @@ const quickActions = [
                             </svg>
                         </div>
                     </div>
-                    <div class="p-6 pt-0">
-                        <p class="text-2xl font-bold tracking-tight">
+                    <div class="p-5 pt-0">
+                        <p
+                            class="font-[family-name:var(--font-display)] text-3xl font-bold tracking-tight"
+                        >
                             {{
                                 card.value ??
                                 stats[card.valueKey]?.toLocaleString()
                             }}
                         </p>
-                        <p class="mt-1 text-xs text-muted-foreground">
+                        <p class="mt-1 text-xs font-medium text-muted-foreground">
                             {{ card.hint }}
                         </p>
                     </div>
@@ -166,9 +215,11 @@ const quickActions = [
                     class="admin-panel-card rounded-lg border bg-card text-card-foreground lg:col-span-4"
                 >
                     <div
-                        class="card-header flex flex-col gap-1.5 border-b p-6"
+                        class="card-header flex flex-col gap-1.5 border-b p-5 md:p-6"
                     >
-                        <h2 class="text-base font-semibold leading-none">
+                        <h2
+                            class="font-[family-name:var(--font-display)] text-lg font-bold leading-none"
+                        >
                             Top Rated Locations
                         </h2>
                         <p class="text-sm text-muted-foreground">
@@ -176,13 +227,13 @@ const quickActions = [
                         </p>
                     </div>
 
-                    <div class="p-6">
+                    <div class="p-5 md:p-6">
                         <div
                             v-if="topRatedLocations.length"
                             class="space-y-4"
                         >
                             <div
-                                class="hidden grid-cols-[minmax(0,9rem)_1fr_5rem] gap-4 text-xs font-medium text-muted-foreground sm:grid"
+                                class="hidden grid-cols-[minmax(0,9rem)_1fr_5rem] gap-4 text-xs font-bold uppercase tracking-wide text-muted-foreground sm:grid"
                             >
                                 <span>Location</span>
                                 <span>Average rating</span>
@@ -192,20 +243,20 @@ const quickActions = [
                             <div
                                 v-for="location in topRatedLocations"
                                 :key="location.id"
-                                class="grid grid-cols-1 gap-2 sm:grid-cols-[minmax(0,9rem)_1fr_5rem] sm:items-center sm:gap-4"
+                                class="grid grid-cols-1 gap-2 rounded-md px-1 py-1 transition-colors hover:bg-secondary/60 sm:grid-cols-[minmax(0,9rem)_1fr_5rem] sm:items-center sm:gap-4"
                             >
                                 <p
-                                    class="truncate text-sm font-medium"
+                                    class="truncate text-sm font-semibold"
                                     :title="location.name"
                                 >
                                     {{ location.name }}
                                 </p>
                                 <div class="space-y-1.5">
                                     <div
-                                        class="relative h-2 overflow-hidden rounded-full bg-secondary"
+                                        class="relative h-2 overflow-hidden rounded-sm bg-secondary"
                                     >
                                         <div
-                                            class="absolute inset-y-0 left-0 rounded-full bg-primary transition-all duration-500"
+                                            class="absolute inset-y-0 left-0 rounded-sm bg-primary transition-all duration-700"
                                             :style="{
                                                 width: barWidth(
                                                     location.average_rating,
@@ -227,7 +278,7 @@ const quickActions = [
                                     </div>
                                 </div>
                                 <div class="hidden text-right sm:block">
-                                    <p class="text-sm font-medium">
+                                    <p class="text-sm font-bold">
                                         {{ location.average_rating }}
                                     </p>
                                     <p class="text-xs text-muted-foreground">
@@ -247,7 +298,7 @@ const quickActions = [
                             class="flex flex-col items-center justify-center rounded-lg border border-dashed px-6 py-10 text-center"
                         >
                             <div
-                                class="mb-3 flex size-10 items-center justify-center rounded-full bg-muted"
+                                class="mb-3 flex size-11 items-center justify-center rounded-md border border-border bg-muted"
                             >
                                 <svg
                                     viewBox="0 0 24 24"
@@ -261,10 +312,12 @@ const quickActions = [
                                     />
                                 </svg>
                             </div>
-                            <p class="text-sm font-medium">
+                            <p class="text-sm font-semibold">
                                 No rated locations yet
                             </p>
-                            <p class="mt-1 max-w-sm text-sm text-muted-foreground">
+                            <p
+                                class="mt-1 max-w-sm text-sm text-muted-foreground"
+                            >
                                 Ratings will appear here once app users review
                                 tourism locations.
                             </p>
@@ -276,25 +329,27 @@ const quickActions = [
                     class="admin-panel-card rounded-lg border bg-card text-card-foreground lg:col-span-3"
                 >
                     <div
-                        class="card-header flex flex-col gap-1.5 border-b p-6"
+                        class="card-header flex flex-col gap-1.5 border-b p-5 md:p-6"
                     >
-                        <h2 class="text-base font-semibold leading-none">
+                        <h2
+                            class="font-[family-name:var(--font-display)] text-lg font-bold leading-none"
+                        >
                             Quick Actions
                         </h2>
                         <p class="text-sm text-muted-foreground">
-                            Common admin tasks and shortcuts
+                            Common office tasks and shortcuts
                         </p>
                     </div>
 
-                    <div class="space-y-1 p-4">
+                    <div class="space-y-1 p-3 md:p-4">
                         <Link
                             v-for="action in quickActions"
                             :key="action.href"
                             :href="action.href"
-                            class="flex items-start gap-3 rounded-md border border-transparent p-3 text-left transition-colors hover:border-primary/15 hover:bg-accent"
+                            class="quick-action flex items-start gap-3 rounded-md border border-transparent p-3 text-left transition-all hover:border-primary/15 hover:bg-accent"
                         >
                             <div
-                                class="mt-0.5 flex size-8 shrink-0 items-center justify-center rounded-md bg-primary/10 text-primary"
+                                class="mt-0.5 flex size-9 shrink-0 items-center justify-center rounded-md border border-primary/15 bg-primary/10 text-primary"
                             >
                                 <svg
                                     v-if="action.icon === 'plus'"
@@ -305,6 +360,23 @@ const quickActions = [
                                     class="size-4"
                                 >
                                     <path d="M12 5v14M5 12h14" />
+                                </svg>
+                                <svg
+                                    v-else-if="action.icon === 'calendar'"
+                                    viewBox="0 0 24 24"
+                                    fill="none"
+                                    stroke="currentColor"
+                                    stroke-width="2"
+                                    class="size-4"
+                                >
+                                    <rect
+                                        x="3"
+                                        y="4"
+                                        width="18"
+                                        height="18"
+                                        rx="2"
+                                    />
+                                    <path d="M16 2v4M8 2v4M3 10h18" />
                                 </svg>
                                 <svg
                                     v-else-if="action.icon === 'star'"
@@ -345,14 +417,24 @@ const quickActions = [
                                     <circle cx="12" cy="12" r="3" />
                                 </svg>
                             </div>
-                            <div class="min-w-0">
-                                <p class="text-sm font-medium">
+                            <div class="min-w-0 flex-1">
+                                <p class="text-sm font-semibold">
                                     {{ action.label }}
                                 </p>
                                 <p class="text-xs text-muted-foreground">
                                     {{ action.description }}
                                 </p>
                             </div>
+                            <svg
+                                viewBox="0 0 24 24"
+                                fill="none"
+                                stroke="currentColor"
+                                stroke-width="2"
+                                class="mt-1 size-4 shrink-0 text-muted-foreground/70"
+                                aria-hidden="true"
+                            >
+                                <path d="m9 18 6-6-6-6" />
+                            </svg>
                         </Link>
                     </div>
                 </div>
@@ -360,3 +442,175 @@ const quickActions = [
         </div>
     </AdminLayout>
 </template>
+
+<style scoped>
+.welcome-banner {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 1.25rem;
+    padding: 1.35rem 1.4rem;
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-lg);
+    background:
+        linear-gradient(
+            120deg,
+            hsl(174 40% 95%) 0%,
+            hsl(0 0% 100%) 48%,
+            hsl(42 70% 96%) 100%
+        );
+    box-shadow: var(--shadow-admin);
+    position: relative;
+    overflow: hidden;
+}
+
+.welcome-banner::before {
+    content: "";
+    position: absolute;
+    left: 0;
+    top: 0;
+    bottom: 0;
+    width: 4px;
+    background: linear-gradient(
+        180deg,
+        var(--color-primary) 0%,
+        var(--color-gov-gold) 100%
+    );
+}
+
+.welcome-copy {
+    min-width: 0;
+    padding-left: 0.35rem;
+}
+
+.welcome-eyebrow {
+    font-size: 0.68rem;
+    font-weight: 800;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--color-primary);
+}
+
+.welcome-copy h2 {
+    margin-top: 0.35rem;
+    font-family: var(--font-display);
+    font-size: clamp(1.35rem, 2.2vw, 1.75rem);
+    font-weight: 700;
+    letter-spacing: -0.02em;
+    color: var(--color-foreground);
+    line-height: 1.2;
+}
+
+.welcome-text {
+    margin-top: 0.45rem;
+    max-width: 36rem;
+    font-size: 0.9rem;
+    color: var(--color-muted-foreground);
+    line-height: 1.5;
+}
+
+.welcome-date {
+    margin-top: 0.7rem;
+    font-size: 0.78rem;
+    font-weight: 600;
+    color: var(--color-muted-foreground);
+}
+
+.welcome-status {
+    display: flex;
+    align-items: center;
+    gap: 0.7rem;
+    padding: 0.75rem 1rem;
+    border: 1px solid color-mix(in srgb, var(--color-tourism) 25%, transparent);
+    border-radius: var(--radius-md);
+    background: color-mix(in srgb, var(--color-tourism) 8%, white);
+}
+
+.status-dot {
+    width: 0.55rem;
+    height: 0.55rem;
+    border-radius: 999px;
+    background: var(--color-tourism);
+    box-shadow: 0 0 0 0 color-mix(in srgb, var(--color-tourism) 55%, transparent);
+    animation: pulse-dot 2s ease-out infinite;
+}
+
+.status-label {
+    font-size: 0.68rem;
+    font-weight: 700;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--color-muted-foreground);
+}
+
+.status-value {
+    font-size: 0.92rem;
+    font-weight: 800;
+    color: var(--color-tourism-dark);
+}
+
+.admin-stat-card {
+    animation: card-in 0.4s ease-out both;
+}
+
+.admin-stat-card.accent-teal {
+    border-top-color: var(--color-tourism);
+}
+
+.admin-stat-card.accent-teal .stat-icon {
+    background: color-mix(in srgb, var(--color-tourism) 12%, transparent);
+    color: var(--color-tourism-dark);
+    border-color: color-mix(in srgb, var(--color-tourism) 22%, transparent);
+}
+
+.admin-stat-card.accent-gold {
+    border-top-color: var(--color-gov-gold);
+}
+
+.admin-stat-card.accent-gold .stat-icon {
+    background: color-mix(in srgb, var(--color-gov-gold) 14%, transparent);
+    color: hsl(36 80% 32%);
+    border-color: color-mix(in srgb, var(--color-gov-gold) 28%, transparent);
+}
+
+.quick-action:hover svg:last-child {
+    color: var(--color-primary);
+    transform: translateX(2px);
+}
+
+.quick-action svg:last-child {
+    transition:
+        transform 0.15s ease,
+        color 0.15s ease;
+}
+
+@keyframes pulse-dot {
+    0% {
+        box-shadow: 0 0 0 0 color-mix(in srgb, var(--color-tourism) 45%, transparent);
+    }
+    70% {
+        box-shadow: 0 0 0 8px transparent;
+    }
+    100% {
+        box-shadow: 0 0 0 0 transparent;
+    }
+}
+
+@keyframes card-in {
+    from {
+        opacity: 0;
+        transform: translateY(8px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+@media (max-width: 640px) {
+    .welcome-status {
+        width: 100%;
+    }
+}
+</style>

@@ -470,7 +470,7 @@ onMounted(() => {
 .field select:focus,
 .field textarea:focus {
     border-color: var(--color-primary);
-    box-shadow: 0 0 0 3px hsl(174 72% 35% / 0.12);
+    box-shadow: 0 0 0 3px color-mix(in srgb, var(--color-primary) 12%, transparent);
 }
 
 .field textarea {
@@ -487,8 +487,8 @@ onMounted(() => {
 .geo-banner {
     padding: 0.7rem 0.8rem;
     border-radius: 0.6rem;
-    border: 1px solid hsl(174 72% 35% / 0.2);
-    background: hsl(174 72% 35% / 0.08);
+    border: 1px solid color-mix(in srgb, var(--color-primary) 20%, transparent);
+    background: color-mix(in srgb, var(--color-primary) 8%, transparent);
     color: var(--color-primary);
     font-size: 0.82rem;
     font-weight: 600;
@@ -569,7 +569,7 @@ onMounted(() => {
     display: grid;
     place-items: center;
     border-radius: 50%;
-    background: hsl(174 72% 35% / 0.1);
+    background: color-mix(in srgb, var(--color-primary) 10%, transparent);
     color: var(--color-primary);
     font-size: 1.35rem;
     font-weight: 700;
@@ -646,7 +646,7 @@ onMounted(() => {
 
 .add-gallery-btn {
     border: 1px solid var(--color-primary);
-    background: hsl(174 72% 35% / 0.08);
+    background: color-mix(in srgb, var(--color-primary) 8%, transparent);
     color: var(--color-primary);
     border-radius: 0.6rem;
     padding: 0.55rem 0.9rem;
@@ -657,7 +657,7 @@ onMounted(() => {
 }
 
 .add-gallery-btn:hover {
-    background: hsl(174 72% 35% / 0.14);
+    background: color-mix(in srgb, var(--color-primary) 14%, transparent);
 }
 
 .gallery-input {
