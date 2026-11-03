@@ -51,6 +51,9 @@ Route::prefix('admin')->name('admin.')->group(function () {
         Route::delete('events/{event}', [EventController::class, 'destroy'])->name('events.destroy');
         Route::get('admins', [UserController::class, 'admins'])->name('admins');
         Route::post('admins', [UserController::class, 'storeAdmin'])->name('admins.store');
+        Route::put('admins/{user}', [UserController::class, 'updateAdmin'])->name('admins.update');
+        Route::put('admins/{user}/password', [UserController::class, 'resetAdminPassword'])->name('admins.password');
+        Route::delete('admins/{user}', [UserController::class, 'destroyAdmin'])->name('admins.destroy');
         Route::get('app-users', [UserController::class, 'appUsers'])->name('app-users');
         Route::delete('app-users/{user}', [UserController::class, 'destroy'])->name('app-users.destroy');
         Route::redirect('users', '/admin/app-users')->name('users');

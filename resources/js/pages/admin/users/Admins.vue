@@ -1,6 +1,8 @@
 <script setup>
-import { useForm } from "@inertiajs/vue3";
-import { ref } from "vue";
+import { router, useForm, usePage } from "@inertiajs/vue3";
+import { computed, ref } from "vue";
+import { toast } from "vue-sonner";
+import ConfirmDialog from "../../../components/ConfirmDialog.vue";
 import AdminLayout from "../../../layouts/AdminLayout.vue";
 import {
     toastFormErrors,
@@ -16,9 +18,17 @@ defineProps({
 
 useFlashToast();
 
-const createOpen = ref(false);
+const page = usePage();
+const authUserId = computed(() => page.props.auth?.user?.id ?? null);
 
 const EMAIL_DOMAIN = "@baaotourism.com";
+
+const createOpen = ref(false);
+const editOpen = ref(false);
+const resetOpen = ref(false);
+const confirmOpen = ref(false);
+const deleting = ref(false);
+const selectedAdmin = ref(null);
 
 const form = useForm({
     name: "",
@@ -27,9 +37,37 @@ const form = useForm({
     password_confirmation: "",
 });
 
-const onEmailLocalInput = (event) => {
+const editForm = useForm({
+    name: "",
+    email_local: "",
+});
+
+const resetForm = useForm({
+    password: "",
+    password_confirmation: "",
+});
+
+const deleteTitle = computed(
+    () => `Delete ${selectedAdmin.value?.name ?? "administrator"}?`,
+);
+
+const deleteDescription = computed(() => {
+    if (!selectedAdmin.value) {
+        return "";
+    }
+
+    return `This will permanently remove "${selectedAdmin.value.name}" from the tourism office portal. This action cannot be undone.`;
+});
+
+const emailLocalFrom = (email) =>
+    String(email ?? "")
+        .split("@")[0]
+        .replace(/[^a-zA-Z0-9._+-]/g, "")
+        .toLowerCase();
+
+const onEmailLocalInput = (event, targetForm) => {
     const raw = String(event.target.value ?? "");
-    form.email_local = raw
+    targetForm.email_local = raw
         .replace(/@.*$/, "")
         .replace(/[^a-zA-Z0-9._+-]/g, "")
         .toLowerCase();
@@ -51,6 +89,9 @@ const initials = (name) => {
 
     return `${parts[0].charAt(0)}${parts[1].charAt(0)}`.toUpperCase();
 };
+
+const isCurrentUser = (user) =>
+    authUserId.value !== null && Number(user.id) === Number(authUserId.value);
 
 const openCreate = () => {
     form.clearErrors();
@@ -75,6 +116,116 @@ const submitCreate = () => {
             form.reset();
         },
         onError: (errors) => toastFormErrors(errors),
+    });
+};
+
+const openEdit = (user) => {
+    selectedAdmin.value = user;
+    editForm.clearErrors();
+    editForm.name = user.name;
+    editForm.email_local = emailLocalFrom(user.email);
+    editOpen.value = true;
+};
+
+const closeEdit = () => {
+    if (editForm.processing) {
+        return;
+    }
+
+    editOpen.value = false;
+    selectedAdmin.value = null;
+    editForm.reset();
+    editForm.clearErrors();
+};
+
+const submitEdit = () => {
+    if (!selectedAdmin.value) {
+        return;
+    }
+
+    editForm.put(`/admin/admins/${selectedAdmin.value.id}`, {
+        preserveScroll: true,
+        onSuccess: () => {
+            editOpen.value = false;
+            selectedAdmin.value = null;
+            editForm.reset();
+        },
+        onError: (errors) => toastFormErrors(errors),
+    });
+};
+
+const openReset = (user) => {
+    selectedAdmin.value = user;
+    resetForm.clearErrors();
+    resetForm.reset();
+    resetOpen.value = true;
+};
+
+const closeReset = () => {
+    if (resetForm.processing) {
+        return;
+    }
+
+    resetOpen.value = false;
+    selectedAdmin.value = null;
+    resetForm.reset();
+    resetForm.clearErrors();
+};
+
+const submitReset = () => {
+    if (!selectedAdmin.value) {
+        return;
+    }
+
+    resetForm.put(`/admin/admins/${selectedAdmin.value.id}/password`, {
+        preserveScroll: true,
+        onSuccess: () => {
+            resetOpen.value = false;
+            selectedAdmin.value = null;
+            resetForm.reset();
+        },
+        onError: (errors) => toastFormErrors(errors),
+    });
+};
+
+const openDeleteModal = (user) => {
+    if (isCurrentUser(user)) {
+        toast.error("You cannot delete your own administrator account.");
+        return;
+    }
+
+    selectedAdmin.value = user;
+    confirmOpen.value = true;
+};
+
+const closeDeleteModal = () => {
+    if (deleting.value) {
+        return;
+    }
+
+    confirmOpen.value = false;
+    selectedAdmin.value = null;
+};
+
+const confirmDelete = () => {
+    if (!selectedAdmin.value) {
+        return;
+    }
+
+    deleting.value = true;
+
+    router.delete(`/admin/admins/${selectedAdmin.value.id}`, {
+        preserveScroll: true,
+        onSuccess: () => {
+            confirmOpen.value = false;
+            selectedAdmin.value = null;
+        },
+        onError: () => {
+            toast.error("Unable to delete administrator. Please try again.");
+        },
+        onFinish: () => {
+            deleting.value = false;
+        },
     });
 };
 </script>
@@ -105,6 +256,7 @@ const submitCreate = () => {
                             <th>Sign-in</th>
                             <th>Verified</th>
                             <th>Joined</th>
+                            <th>Actions</th>
                         </tr>
                     </thead>
                     <tbody>
@@ -158,6 +310,52 @@ const submitCreate = () => {
                                 </span>
                             </td>
                             <td>{{ user.created_at }}</td>
+                            <td>
+                                <div class="action-group">
+                                    <button
+                                        type="button"
+                                        class="action-btn edit"
+                                        @click="openEdit(user)"
+                                    >
+                                        Edit
+                                    </button>
+                                    <button
+                                        type="button"
+                                        class="action-btn key"
+                                        title="Reset password"
+                                        aria-label="Reset password"
+                                        @click="openReset(user)"
+                                    >
+                                        <svg
+                                            viewBox="0 0 24 24"
+                                            fill="none"
+                                            stroke="currentColor"
+                                            stroke-width="2"
+                                            class="key-icon"
+                                            aria-hidden="true"
+                                        >
+                                            <circle cx="7.5" cy="15.5" r="3.5" />
+                                            <path
+                                                d="m11 12 8.5-8.5a2.12 2.12 0 0 1 3 3L14 15"
+                                            />
+                                            <path d="m15.5 6.5 3 3" />
+                                        </svg>
+                                    </button>
+                                    <button
+                                        type="button"
+                                        class="action-btn delete"
+                                        :disabled="isCurrentUser(user)"
+                                        :title="
+                                            isCurrentUser(user)
+                                                ? 'You cannot delete your own account'
+                                                : 'Delete administrator'
+                                        "
+                                        @click="openDeleteModal(user)"
+                                    >
+                                        Delete
+                                    </button>
+                                </div>
+                            </td>
                         </tr>
                     </tbody>
                 </table>
@@ -227,6 +425,44 @@ const submitCreate = () => {
                         <dd>{{ user.created_at }}</dd>
                     </div>
                 </dl>
+
+                <div class="admin-mobile-card-actions">
+                    <button
+                        type="button"
+                        class="action-btn edit"
+                        @click="openEdit(user)"
+                    >
+                        Edit
+                    </button>
+                    <button
+                        type="button"
+                        class="action-btn key"
+                        title="Reset password"
+                        aria-label="Reset password"
+                        @click="openReset(user)"
+                    >
+                        <svg
+                            viewBox="0 0 24 24"
+                            fill="none"
+                            stroke="currentColor"
+                            stroke-width="2"
+                            class="key-icon"
+                            aria-hidden="true"
+                        >
+                            <circle cx="7.5" cy="15.5" r="3.5" />
+                            <path d="m11 12 8.5-8.5a2.12 2.12 0 0 1 3 3L14 15" />
+                            <path d="m15.5 6.5 3 3" />
+                        </svg>
+                    </button>
+                    <button
+                        type="button"
+                        class="action-btn delete"
+                        :disabled="isCurrentUser(user)"
+                        @click="openDeleteModal(user)"
+                    >
+                        Delete
+                    </button>
+                </div>
             </article>
         </div>
 
@@ -264,7 +500,10 @@ const submitCreate = () => {
                             </p>
                         </div>
 
-                        <form class="create-form" @submit.prevent="submitCreate">
+                        <form
+                            class="create-form"
+                            @submit.prevent="submitCreate"
+                        >
                             <div class="field">
                                 <label for="admin-name">Full name</label>
                                 <input
@@ -297,18 +536,25 @@ const submitCreate = () => {
                                         autocomplete="username"
                                         placeholder="username"
                                         required
-                                        @input="onEmailLocalInput"
+                                        @input="
+                                            onEmailLocalInput($event, form)
+                                        "
                                     />
-                                    <span class="email-domain" aria-hidden="true">{{
-                                        EMAIL_DOMAIN
-                                    }}</span>
+                                    <span
+                                        class="email-domain"
+                                        aria-hidden="true"
+                                        >{{ EMAIL_DOMAIN }}</span
+                                    >
                                 </div>
                                 <p class="field-hint">
                                     Official staff email always uses
                                     {{ EMAIL_DOMAIN }}
                                 </p>
                                 <p
-                                    v-if="form.errors.email_local || form.errors.email"
+                                    v-if="
+                                        form.errors.email_local ||
+                                        form.errors.email
+                                    "
                                     class="field-error"
                                 >
                                     {{
@@ -374,12 +620,213 @@ const submitCreate = () => {
                 </div>
             </Transition>
         </Teleport>
+
+        <Teleport to="body">
+            <Transition name="create-admin">
+                <div
+                    v-if="editOpen && selectedAdmin"
+                    class="create-overlay"
+                    @click.self="closeEdit"
+                >
+                    <div
+                        role="dialog"
+                        aria-modal="true"
+                        aria-labelledby="edit-admin-title"
+                        class="create-dialog"
+                    >
+                        <div class="create-dialog-header">
+                            <h2 id="edit-admin-title">Edit Administrator</h2>
+                            <p>
+                                Update the officer name and official portal
+                                email.
+                            </p>
+                        </div>
+
+                        <form class="create-form" @submit.prevent="submitEdit">
+                            <div class="field">
+                                <label for="edit-admin-name">Full name</label>
+                                <input
+                                    id="edit-admin-name"
+                                    v-model="editForm.name"
+                                    type="text"
+                                    autocomplete="name"
+                                    required
+                                />
+                                <p
+                                    v-if="editForm.errors.name"
+                                    class="field-error"
+                                >
+                                    {{ editForm.errors.name }}
+                                </p>
+                            </div>
+
+                            <div class="field">
+                                <label for="edit-admin-email">Email</label>
+                                <div
+                                    class="email-input"
+                                    :class="{
+                                        'has-error':
+                                            editForm.errors.email_local ||
+                                            editForm.errors.email,
+                                    }"
+                                >
+                                    <input
+                                        id="edit-admin-email"
+                                        :value="editForm.email_local"
+                                        type="text"
+                                        inputmode="email"
+                                        autocomplete="username"
+                                        placeholder="username"
+                                        required
+                                        @input="
+                                            onEmailLocalInput($event, editForm)
+                                        "
+                                    />
+                                    <span
+                                        class="email-domain"
+                                        aria-hidden="true"
+                                        >{{ EMAIL_DOMAIN }}</span
+                                    >
+                                </div>
+                                <p
+                                    v-if="
+                                        editForm.errors.email_local ||
+                                        editForm.errors.email
+                                    "
+                                    class="field-error"
+                                >
+                                    {{
+                                        editForm.errors.email_local ||
+                                        editForm.errors.email
+                                    }}
+                                </p>
+                            </div>
+
+                            <div class="create-actions">
+                                <button
+                                    type="button"
+                                    class="cancel-btn"
+                                    :disabled="editForm.processing"
+                                    @click="closeEdit"
+                                >
+                                    Cancel
+                                </button>
+                                <button
+                                    type="submit"
+                                    class="submit-btn"
+                                    :disabled="editForm.processing"
+                                >
+                                    {{
+                                        editForm.processing
+                                            ? "Saving..."
+                                            : "Save Changes"
+                                    }}
+                                </button>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+            </Transition>
+        </Teleport>
+
+        <Teleport to="body">
+            <Transition name="create-admin">
+                <div
+                    v-if="resetOpen && selectedAdmin"
+                    class="create-overlay"
+                    @click.self="closeReset"
+                >
+                    <div
+                        role="dialog"
+                        aria-modal="true"
+                        aria-labelledby="reset-admin-title"
+                        class="create-dialog"
+                    >
+                        <div class="create-dialog-header">
+                            <h2 id="reset-admin-title">Reset Password</h2>
+                            <p>
+                                Set a new password for
+                                {{ selectedAdmin.name }}.
+                            </p>
+                        </div>
+
+                        <form class="create-form" @submit.prevent="submitReset">
+                            <div class="field">
+                                <label for="reset-admin-password"
+                                    >New password</label
+                                >
+                                <input
+                                    id="reset-admin-password"
+                                    v-model="resetForm.password"
+                                    type="password"
+                                    autocomplete="new-password"
+                                    required
+                                />
+                                <p
+                                    v-if="resetForm.errors.password"
+                                    class="field-error"
+                                >
+                                    {{ resetForm.errors.password }}
+                                </p>
+                            </div>
+
+                            <div class="field">
+                                <label for="reset-admin-password-confirmation"
+                                    >Confirm new password</label
+                                >
+                                <input
+                                    id="reset-admin-password-confirmation"
+                                    v-model="resetForm.password_confirmation"
+                                    type="password"
+                                    autocomplete="new-password"
+                                    required
+                                />
+                            </div>
+
+                            <div class="create-actions">
+                                <button
+                                    type="button"
+                                    class="cancel-btn"
+                                    :disabled="resetForm.processing"
+                                    @click="closeReset"
+                                >
+                                    Cancel
+                                </button>
+                                <button
+                                    type="submit"
+                                    class="submit-btn"
+                                    :disabled="resetForm.processing"
+                                >
+                                    {{
+                                        resetForm.processing
+                                            ? "Updating..."
+                                            : "Reset Password"
+                                    }}
+                                </button>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+            </Transition>
+        </Teleport>
+
+        <ConfirmDialog
+            :open="confirmOpen"
+            :title="deleteTitle"
+            :description="deleteDescription"
+            confirm-label="Delete administrator"
+            cancel-label="Cancel"
+            :loading="deleting"
+            destructive
+            @confirm="confirmDelete"
+            @cancel="closeDeleteModal"
+        />
     </AdminLayout>
 </template>
 
 <style scoped>
 .users-table {
-    min-width: 48rem;
+    min-width: 56rem;
 }
 
 .user-cell {
@@ -444,6 +891,65 @@ const submitCreate = () => {
 .verified-pill.verified {
     background: color-mix(in srgb, var(--color-primary) 12%, transparent);
     color: var(--color-primary);
+}
+
+.action-group {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.4rem;
+}
+
+.action-btn {
+    border: 1px solid var(--color-border);
+    background: var(--color-card);
+    border-radius: 0.4rem;
+    padding: 0.35rem 0.65rem;
+    font-size: 0.75rem;
+    font-weight: 700;
+    cursor: pointer;
+    color: var(--color-foreground);
+    transition:
+        border-color 0.1s ease,
+        color 0.1s ease,
+        background 0.1s ease;
+}
+
+.action-btn.edit:hover {
+    border-color: var(--color-primary);
+    color: var(--color-primary);
+    background: color-mix(in srgb, var(--color-primary) 6%, transparent);
+}
+
+.action-btn.key {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    padding: 0.35rem 0.5rem;
+    color: #b45309;
+}
+
+.action-btn.key:hover {
+    border-color: #d97706;
+    background: rgba(251, 191, 36, 0.12);
+}
+
+.key-icon {
+    width: 0.95rem;
+    height: 0.95rem;
+}
+
+.action-btn.delete {
+    color: #dc2626;
+}
+
+.action-btn.delete:hover:not(:disabled) {
+    border-color: #dc2626;
+    background: rgba(220, 38, 38, 0.05);
+}
+
+.action-btn:disabled {
+    opacity: 0.45;
+    cursor: not-allowed;
 }
 
 .create-overlay {
@@ -518,14 +1024,12 @@ const submitCreate = () => {
     color: var(--color-foreground);
     background: var(--color-background);
     outline: none;
-    transition:
-        border-color 0.15s ease,
-        box-shadow 0.15s ease;
 }
 
 .field input:focus {
     border-color: var(--color-primary);
-    box-shadow: 0 0 0 3px color-mix(in srgb, var(--color-primary) 14%, transparent);
+    box-shadow: 0 0 0 3px
+        color-mix(in srgb, var(--color-primary) 14%, transparent);
 }
 
 .email-input {
@@ -535,14 +1039,12 @@ const submitCreate = () => {
     border: 1px solid var(--color-border);
     border-radius: var(--radius-md);
     background: var(--color-background);
-    transition:
-        border-color 0.15s ease,
-        box-shadow 0.15s ease;
 }
 
 .email-input:focus-within {
     border-color: var(--color-primary);
-    box-shadow: 0 0 0 3px color-mix(in srgb, var(--color-primary) 14%, transparent);
+    box-shadow: 0 0 0 3px
+        color-mix(in srgb, var(--color-primary) 14%, transparent);
 }
 
 .email-input.has-error {
@@ -615,14 +1117,14 @@ const submitCreate = () => {
 
 .create-admin-enter-active,
 .create-admin-leave-active {
-    transition: opacity 0.2s ease;
+    transition: opacity 0.12s ease;
 }
 
 .create-admin-enter-active .create-dialog,
 .create-admin-leave-active .create-dialog {
     transition:
-        transform 0.2s ease,
-        opacity 0.2s ease;
+        transform 0.12s ease,
+        opacity 0.12s ease;
 }
 
 .create-admin-enter-from,
@@ -633,7 +1135,7 @@ const submitCreate = () => {
 .create-admin-enter-from .create-dialog,
 .create-admin-leave-to .create-dialog {
     opacity: 0;
-    transform: scale(0.96);
+    transform: scale(0.98);
 }
 
 @media (max-width: 640px) {

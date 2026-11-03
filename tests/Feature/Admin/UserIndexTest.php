@@ -135,7 +135,7 @@ test('admin create validates unique email and password confirmation', function (
         ->assertSessionHasErrors(['email', 'password']);
 });
 
-test('admin cannot delete another administrator', function () {
+test('admin cannot delete another administrator through app users route', function () {
     $admin = User::factory()->admin()->create();
     $otherAdmin = User::factory()->admin()->create([
         'email' => 'other-admin@baaotourism.test',
@@ -146,4 +146,71 @@ test('admin cannot delete another administrator', function () {
         ->assertForbidden();
 
     expect(User::query()->find($otherAdmin->id))->not->toBeNull();
+});
+
+test('admin can update another administrator', function () {
+    $admin = User::factory()->admin()->create();
+    $otherAdmin = User::factory()->admin()->create([
+        'name' => 'Old Name',
+        'email' => 'old@baaotourism.com',
+    ]);
+
+    actingAs($admin)
+        ->put("/admin/admins/{$otherAdmin->id}", [
+            'name' => 'Updated Officer',
+            'email_local' => 'updated.officer',
+        ])
+        ->assertRedirect(route('admin.admins'))
+        ->assertSessionHas('success', 'Administrator account updated successfully.');
+
+    $otherAdmin->refresh();
+
+    expect($otherAdmin->name)->toBe('Updated Officer')
+        ->and($otherAdmin->email)->toBe('updated.officer@baaotourism.com');
+});
+
+test('admin can reset another administrator password', function () {
+    $admin = User::factory()->admin()->create();
+    $otherAdmin = User::factory()->admin()->create([
+        'email' => 'officer@baaotourism.com',
+        'password' => 'password',
+    ]);
+
+    actingAs($admin)
+        ->put("/admin/admins/{$otherAdmin->id}/password", [
+            'password' => 'new-password',
+            'password_confirmation' => 'new-password',
+        ])
+        ->assertRedirect(route('admin.admins'))
+        ->assertSessionHas('success', 'Administrator password reset successfully.');
+
+    expect(
+        \Illuminate\Support\Facades\Hash::check('new-password', $otherAdmin->fresh()->password)
+    )->toBeTrue();
+});
+
+test('admin can delete another administrator', function () {
+    $admin = User::factory()->admin()->create();
+    $otherAdmin = User::factory()->admin()->create([
+        'email' => 'officer@baaotourism.com',
+    ]);
+
+    actingAs($admin)
+        ->delete("/admin/admins/{$otherAdmin->id}")
+        ->assertRedirect(route('admin.admins'))
+        ->assertSessionHas('success', 'Administrator account deleted successfully.');
+
+    expect(User::query()->find($otherAdmin->id))->toBeNull();
+});
+
+test('admin cannot delete their own account', function () {
+    $admin = User::factory()->admin()->create();
+
+    actingAs($admin)
+        ->from('/admin/admins')
+        ->delete("/admin/admins/{$admin->id}")
+        ->assertRedirect(route('admin.admins'))
+        ->assertSessionHas('error', 'You cannot delete your own administrator account.');
+
+    expect(User::query()->find($admin->id))->not->toBeNull();
 });

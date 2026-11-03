@@ -767,6 +767,8 @@ onBeforeUnmount(() => {
                             <span v-if="category.key === 'nature'">🌿</span>
                             <span v-else-if="category.key === 'culture'">🎭</span>
                             <span v-else-if="category.key === 'food'">🍽️</span>
+                            <span v-else-if="category.key === 'food_site'">🍴</span>
+                            <span v-else-if="category.key === 'hotel'">🏨</span>
                             <span v-else-if="category.key === 'resorts'">🏨</span>
                             <span v-else-if="category.key === 'religious'">⛪</span>
                             <span v-else-if="category.key === 'historical'">🏛️</span>

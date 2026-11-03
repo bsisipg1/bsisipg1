@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\App\Auth\ForgotPasswordController;
 use App\Http\Controllers\App\Auth\GoogleLoginController;
 use App\Http\Controllers\App\Auth\LoginController;
 use App\Http\Controllers\App\Auth\RegisterController;
@@ -30,6 +31,16 @@ Route::prefix('app')->name('app.')->group(function () {
     Route::post('register', [RegisterController::class, 'store'])->name('register');
     Route::post('login', [LoginController::class, 'store'])->name('login');
     Route::post('auth/google', [GoogleLoginController::class, 'store'])->name('auth.google');
+
+    Route::post('forgot-password', [ForgotPasswordController::class, 'forgot'])
+        ->middleware('throttle:5,1')
+        ->name('forgot-password');
+    Route::post('verify-reset-code', [ForgotPasswordController::class, 'verify'])
+        ->middleware('throttle:10,1')
+        ->name('verify-reset-code');
+    Route::post('reset-password', [ForgotPasswordController::class, 'reset'])
+        ->middleware('throttle:5,1')
+        ->name('reset-password');
 
     Route::middleware(['auth:sanctum', 'appuser'])->group(function () {
         Route::get('user', [ProfileController::class, 'show'])->name('user');

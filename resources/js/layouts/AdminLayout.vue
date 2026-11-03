@@ -1,6 +1,7 @@
 <script setup>
 import { Link, router, useForm, usePage } from "@inertiajs/vue3";
 import { computed, onMounted, onUnmounted, ref, watch } from "vue";
+import ConfirmDialog from "../components/ConfirmDialog.vue";
 
 defineProps({
     title: {
@@ -18,6 +19,7 @@ const user = computed(() => page.props.auth.user);
 const sidebarOpen = ref(false);
 const sidebarCollapsed = ref(false);
 const navigating = ref(false);
+const logoutConfirmOpen = ref(false);
 
 const SIDEBAR_STORAGE_KEY = "baao-admin-sidebar-collapsed";
 
@@ -117,8 +119,24 @@ const navGroups = [
 
 const isActive = (match) => page.url.startsWith(match);
 
-const logout = () => {
-    logoutForm.post("/admin/logout");
+const openLogoutConfirm = () => {
+    logoutConfirmOpen.value = true;
+};
+
+const closeLogoutConfirm = () => {
+    if (logoutForm.processing) {
+        return;
+    }
+
+    logoutConfirmOpen.value = false;
+};
+
+const confirmLogout = () => {
+    logoutForm.post("/admin/logout", {
+        onFinish: () => {
+            logoutConfirmOpen.value = false;
+        },
+    });
 };
 
 const closeSidebar = () => {
@@ -432,7 +450,7 @@ const toggleSidebar = () => {
                         type="button"
                         class="inline-flex h-9 items-center justify-center rounded-md border border-border bg-background px-3 text-sm font-bold text-primary shadow-sm transition-colors hover:bg-accent hover:text-accent-foreground disabled:pointer-events-none disabled:opacity-50"
                         :disabled="logoutForm.processing"
-                        @click="logout"
+                        @click="openLogoutConfirm"
                     >
                         Logout
                     </button>
@@ -462,6 +480,18 @@ const toggleSidebar = () => {
                 </p>
             </footer>
         </div>
+
+        <ConfirmDialog
+            :open="logoutConfirmOpen"
+            title="Log out of the portal?"
+            description="You will need to sign in again to manage tourism locations, events, and staff accounts."
+            confirm-label="Logout"
+            cancel-label="Cancel"
+            :loading="logoutForm.processing"
+            destructive
+            @confirm="confirmLogout"
+            @cancel="closeLogoutConfirm"
+        />
     </div>
 </template>
 

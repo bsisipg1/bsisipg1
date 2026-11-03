@@ -19,6 +19,26 @@ const confirmOpen = ref(false);
 const deleting = ref(false);
 const locationToDelete = ref(null);
 
+const previewOpen = ref(false);
+const previewImage = ref(null);
+
+const openImagePreview = (location) => {
+    if (!location?.image_url) {
+        return;
+    }
+
+    previewImage.value = {
+        url: location.image_url,
+        name: location.name,
+    };
+    previewOpen.value = true;
+};
+
+const closeImagePreview = () => {
+    previewOpen.value = false;
+    previewImage.value = null;
+};
+
 const deleteTitle = computed(
     () => `Delete ${locationToDelete.value?.name ?? "location"}?`,
 );
@@ -105,11 +125,18 @@ const confirmDelete = () => {
                     <tbody>
                         <tr v-for="location in locations" :key="location.id">
                             <td>
-                                <img
-                                    :src="location.image_url"
-                                    :alt="location.name"
-                                    class="table-thumb"
-                                />
+                                <button
+                                    type="button"
+                                    class="thumb-btn"
+                                    :aria-label="`View image of ${location.name}`"
+                                    @click="openImagePreview(location)"
+                                >
+                                    <img
+                                        :src="location.image_url"
+                                        :alt="location.name"
+                                        class="table-thumb"
+                                    />
+                                </button>
                             </td>
                             <td>
                                 <strong class="location-name">{{
@@ -166,11 +193,18 @@ const confirmDelete = () => {
                 class="admin-mobile-card"
             >
                 <div class="admin-mobile-card-header">
-                    <img
-                        :src="location.image_url"
-                        :alt="location.name"
-                        class="table-thumb"
-                    />
+                    <button
+                        type="button"
+                        class="thumb-btn"
+                        :aria-label="`View image of ${location.name}`"
+                        @click="openImagePreview(location)"
+                    >
+                        <img
+                            :src="location.image_url"
+                            :alt="location.name"
+                            class="table-thumb"
+                        />
+                    </button>
                     <div class="min-w-0">
                         <p class="admin-mobile-card-title">
                             {{ location.name }}
@@ -256,6 +290,41 @@ const confirmDelete = () => {
             @confirm="confirmDelete"
             @cancel="closeDeleteModal"
         />
+
+        <Teleport to="body">
+            <Transition name="image-preview">
+                <div
+                    v-if="previewOpen && previewImage"
+                    class="image-preview-overlay"
+                    @click.self="closeImagePreview"
+                    @keydown.esc="closeImagePreview"
+                >
+                    <div
+                        class="image-preview-dialog"
+                        role="dialog"
+                        aria-modal="true"
+                        :aria-label="previewImage.name"
+                    >
+                        <div class="image-preview-header">
+                            <h2>{{ previewImage.name }}</h2>
+                            <button
+                                type="button"
+                                class="image-preview-close"
+                                aria-label="Close image preview"
+                                @click="closeImagePreview"
+                            >
+                                ✕
+                            </button>
+                        </div>
+                        <img
+                            :src="previewImage.url"
+                            :alt="previewImage.name"
+                            class="image-preview-photo"
+                        />
+                    </div>
+                </div>
+            </Transition>
+        </Teleport>
     </AdminLayout>
 </template>
 
@@ -264,12 +333,102 @@ const confirmDelete = () => {
     min-width: 56rem;
 }
 
+.thumb-btn {
+    display: inline-flex;
+    padding: 0;
+    border: none;
+    background: transparent;
+    cursor: zoom-in;
+    border-radius: 0.45rem;
+    transition: transform 0.1s ease, opacity 0.1s ease;
+}
+
+.thumb-btn:hover {
+    opacity: 0.9;
+}
+
+.thumb-btn:active {
+    transform: scale(0.97);
+}
+
 .table-thumb {
     width: 3.25rem;
     height: 2.25rem;
     object-fit: cover;
     border-radius: 0.45rem;
     border: 1px solid var(--color-border);
+    display: block;
+}
+
+.image-preview-overlay {
+    position: fixed;
+    inset: 0;
+    z-index: 110;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 1rem;
+    background: rgb(15 23 42 / 0.72);
+}
+
+.image-preview-dialog {
+    width: min(100%, 42rem);
+    max-height: calc(100vh - 2rem);
+    overflow: hidden;
+    border-radius: var(--radius-lg);
+    border: 1px solid var(--color-border);
+    background: var(--color-card);
+    box-shadow: var(--shadow-admin-lg);
+}
+
+.image-preview-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    padding: 0.85rem 1rem;
+    border-bottom: 1px solid var(--color-border);
+}
+
+.image-preview-header h2 {
+    margin: 0;
+    font-family: var(--font-display);
+    font-size: 1rem;
+    font-weight: 700;
+    color: var(--color-foreground);
+}
+
+.image-preview-close {
+    border: 1px solid var(--color-border);
+    background: var(--color-background);
+    border-radius: 0.4rem;
+    width: 2rem;
+    height: 2rem;
+    font-size: 0.85rem;
+    cursor: pointer;
+    color: var(--color-foreground);
+}
+
+.image-preview-close:hover {
+    background: var(--color-muted);
+}
+
+.image-preview-photo {
+    display: block;
+    width: 100%;
+    max-height: calc(100vh - 6rem);
+    object-fit: contain;
+    background: #0f172a;
+}
+
+.image-preview-enter-active,
+.image-preview-leave-active {
+    transition: opacity 0.12s ease;
+}
+
+.image-preview-enter-from,
+.image-preview-leave-to {
+    opacity: 0;
 }
 
 .location-name {

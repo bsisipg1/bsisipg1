@@ -7,6 +7,8 @@ enum LocationCategory: string
     case Nature = 'nature';
     case Culture = 'culture';
     case Food = 'food';
+    case FoodSite = 'food_site';
+    case Hotel = 'hotel';
     case Resorts = 'resorts';
     case Religious = 'religious';
     case Historical = 'historical';
@@ -28,6 +30,8 @@ enum LocationCategory: string
             self::Nature => 'Nature',
             self::Culture => 'Culture',
             self::Food => 'Food & Dining',
+            self::FoodSite => 'Food Site',
+            self::Hotel => 'Hotel',
             self::Resorts => 'Resort',
             self::Religious => 'Religious Site',
             self::Historical => 'Historical Site',
