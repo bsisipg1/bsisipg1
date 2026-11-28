@@ -3,6 +3,7 @@ import { Link, useForm } from "@inertiajs/vue3";
 import { onMounted, ref } from "vue";
 import AdminLayout from "../../../layouts/AdminLayout.vue";
 import { toastFormErrors } from "../../../composables/useFlashToast";
+import LocationMapPicker from "../../../components/LocationMapPicker.vue";
 
 defineProps({
     categories: {
@@ -27,11 +28,14 @@ const form = useForm({
 });
 
 const geoStatus = ref("Detecting your current location...");
+const mapLocationSelected = ref(false);
 const imagePreview = ref(null);
 const galleryInput = ref(null);
 const galleryItems = ref([]);
 
 const detectLocation = () => {
+    mapLocationSelected.value = false;
+
     if (!navigator.geolocation) {
         geoStatus.value =
             "Geolocation is not supported by this browser. Please enter coordinates manually.";
@@ -42,6 +46,10 @@ const detectLocation = () => {
 
     navigator.geolocation.getCurrentPosition(
         (position) => {
+            if (mapLocationSelected.value) {
+                return;
+            }
+
             form.latitude = position.coords.latitude.toFixed(7);
             form.longitude = position.coords.longitude.toFixed(7);
             geoStatus.value = "Location detected from this device.";
@@ -56,6 +64,11 @@ const detectLocation = () => {
             maximumAge: 0,
         },
     );
+};
+
+const handleMapLocationSelected = () => {
+    mapLocationSelected.value = true;
+    geoStatus.value = "Coordinates selected on the map.";
 };
 
 const handleImageChange = (event) => {
@@ -313,6 +326,13 @@ onMounted(() => {
                         </div>
                     </aside>
                 </div>
+
+                <LocationMapPicker
+                    v-model:latitude="form.latitude"
+                    v-model:longitude="form.longitude"
+                    :barangays="barangays"
+                    @location-selected="handleMapLocationSelected"
+                />
 
                 <section class="gallery-section">
                     <div class="gallery-header">
