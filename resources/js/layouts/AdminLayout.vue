@@ -473,7 +473,7 @@ const toggleSidebar = () => {
             >
                 <p>
                     © 2026 Municipality of Baao · Camarines Sur · Tourism
-                    Mapping System
+                    Navigation System
                 </p>
                 <p class="font-semibold text-primary">
                     Official LGU Portal · Republic of the Philippines

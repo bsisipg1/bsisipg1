@@ -519,7 +519,7 @@ onBeforeUnmount(() => {
                     <img class="brand-icon" :src="appLogo" alt="i-Baao logo" />
                     <span class="brand-copy">
                         <strong>Explore Baao</strong>
-                        <small>Tourism Mapping System</small>
+                        <small>Tourism Navigation System</small>
                     </span>
                 </a>
 
@@ -1355,7 +1355,7 @@ onBeforeUnmount(() => {
                         />
                         <span class="brand-copy">
                             <strong>Explore Baao</strong>
-                            <small>Tourism Mapping System</small>
+                            <small>Tourism Navigation System</small>
                         </span>
                     </a>
                     <p>
